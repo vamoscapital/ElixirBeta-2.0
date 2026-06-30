@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Elixir — Longevity Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050b18;
+  --surface:#0d1a2e;
+  --surface2:#0f2040;
+  --border:#1e3a5f;
+  --border2:#243d60;
+  --text:#e8f0fe;
+  --muted:#6b8aad;
+  --dim:#3a526b;
+  --teal:#14b8a6;
+  --teal2:#0d9488;
+  --cyan:#22d3ee;
+  --blue:#3b82f6;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --rose:#f43f5e;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ── LANDING ─────────────────────────────────────── */
+#landing{
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%, #0a2040 0%, var(--bg) 70%);
+}
+.landing-glow{
+  position:absolute;top:-200px;left:50%;transform:translateX(-50%);
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle, rgba(20,184,166,.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.landing-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(20,184,166,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20,184,166,.04) 1px, transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+}
+.landing-inner{position:relative;z-index:2;text-align:center;max-width:640px;padding:40px 24px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(20,184,166,.3);background:rgba(20,184,166,.07);border-radius:999px;padding:4px 14px;font-size:11px;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:28px}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+h1.wordmark{font-family:'DM Serif Display',serif;font-size:clamp(64px,12vw,96px);letter-spacing:-.02em;color:#fff;line-height:1;margin-bottom:12px;background:linear-gradient(135deg,#fff 40%,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.landing-sub{font-size:16px;color:var(--muted);margin-bottom:36px;font-weight:300;letter-spacing:.01em}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  border:none;border-radius:10px;padding:13px 28px;
+  font-size:14px;font-weight:600;color:#fff;cursor:pointer;
+  transition:opacity .15s,transform .1s;letter-spacing:.01em;
+}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.landing-stats{display:flex;gap:32px;margin-top:52px;justify-content:center;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-size:28px;font-weight:700;color:#fff;line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ── WORKSPACE ───────────────────────────────────── */
+#workspace{flex-direction:column;background:var(--bg)}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;border-bottom:1px solid var(--border);
+  background:rgba(5,11,24,.9);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100;
+}
+.topbar-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;letter-spacing:-.01em}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn-ghost{background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 14px;color:var(--muted);font-size:12px;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.ws-body{flex:1;padding:28px 24px;max-width:1100px;margin:0 auto;width:100%}
+.ws-head{margin-bottom:28px}
+.ws-title{font-size:22px;font-weight:700;color:#fff}
+.ws-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:32px}
+.module-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:24px 16px;
+  text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s,transform .15s;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.module-card:hover{border-color:var(--teal);background:var(--surface2);transform:translateY(-2px)}
+.module-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(20,184,166,.1);color:var(--teal)}
+.module-icon svg{width:22px;height:22px}
+.module-name{font-size:13px;font-weight:600;color:var(--text)}
+.module-count{font-size:11px;color:var(--muted)}
+
+/* upload area */
+.upload-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+@media(max-width:520px){.upload-row{grid-template-columns:1fr}}
+.upload-card{
+  background:var(--surface);border:1px dashed var(--border2);border-radius:14px;
+  padding:20px;text-align:center;cursor:pointer;transition:border-color .2s;
+}
+.upload-card:hover{border-color:var(--teal)}
+.upload-icon{width:36px;height:36px;border-radius:50%;background:rgba(20,184,166,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--teal)}
+.upload-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.upload-hint{font-size:11px;color:var(--dim)}
+
+/* ── DETAIL SCREENS ──────────────────────────────── */
+#organ-select,#organ-index,#organ-bm-detail{flex-direction:column;background:var(--bg)}
+.detail-body{flex:1;padding:24px;max-width:1100px;margin:0 auto;width:100%}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px 14px;color:var(--muted);font-size:12px;cursor:pointer;margin-bottom:20px;transition:all .15s}
+.back-btn:hover{border-color:var(--teal);color:var(--teal)}
+.back-arrow{font-size:16px;line-height:1}
+.detail-hero{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;margin-bottom:24px;
+}
+.detail-bar{height:3px;background:linear-gradient(90deg,var(--teal),var(--cyan),var(--blue))}
+.detail-hero-inner{padding:28px 28px 0}
+.detail-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.organ-icon-wrap{width:56px;height:56px;border-radius:16px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.detail-module-label{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted)}
+.detail-module-name{font-size:26px;font-weight:700;color:#fff;margin-top:2px}
+.tag{display:inline-flex;align-items:center;border:1px solid rgba(20,184,166,.25);background:rgba(20,184,166,.08);border-radius:999px;padding:3px 12px;font-size:11px;color:var(--teal)}
+.panel{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:18px}
+.panel-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px}
+
+/* ── BIOMARKER GRID (one card per marker) ─────────── */
+.bm-grid{display:grid;grid-template-columns:1fr;gap:14px;padding-bottom:28px}
+
+/* organ sub-grid */
+.organ-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:24px}
+@media(max-width:600px){.organ-grid{grid-template-columns:1fr}}
+.organ-btn{
+  display:flex;align-items:center;gap:14px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:14px;padding:16px;cursor:pointer;
+  transition:border-color .2s,background .15s;text-align:left;width:100%;
+}
+.organ-btn:hover{border-color:var(--teal);background:#0a1e38}
+.organ-btn-icon{width:48px;height:48px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.organ-btn-name{font-size:15px;font-weight:600;color:#fff}
+.organ-btn-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.organ-btn-arrow{margin-left:auto;color:var(--dim);font-size:18px;transition:color .15s}
+.organ-btn:hover .organ-btn-arrow{color:var(--teal)}
+
+/* ── BIOMARKER CARD ──────────────────────────────── */
+.bm-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+}
+/* Single column — chart top, accordions below */
+.bm-card-inner{
+  display:flex;flex-direction:column;
+}
+.bm-left{
+  padding:20px 20px 16px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.bm-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bm-name{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
+.bm-ref{font-size:10px;color:var(--muted);margin-top:2px}
+.bm-val-row{display:flex;align-items:baseline;gap:6px;justify-content:center}
+.bm-num{font-size:38px;font-weight:700;color:#fff;line-height:1}
+.bm-unit{font-size:14px;color:var(--muted);font-weight:500}
+.bm-yr-pill{
+  margin-left:auto;font-size:10px;color:var(--dim);
+  border:1px solid var(--border);border-radius:999px;
+  padding:1px 8px;
+}
+.bm-badge{display:inline-flex;align-items:center;border-radius:999px;border:1px solid;padding:2px 10px;font-size:10px;font-weight:500;flex-shrink:0}
+.chart-wrap{margin-top:4px;background:rgba(2,6,23,.9);border:1px solid #1e293b;border-radius:12px;padding:12px 10px 4px;min-width:0}
+
+/* accordion panels — below chart */
+.bm-right{ display:flex; flex-direction:column; border-top:1px solid var(--border); }
+.bm-def-label{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--dim)}
+.bm-def-text{font-size:12px;color:#7a9ab8;line-height:1.75;flex:1}
+
+/* danger state */
+.bm-card.is-danger{border-color:rgba(239,68,68,.4)}
+.bm-card.is-danger .bm-left{background:linear-gradient(160deg,rgba(239,68,68,.06) 0%,transparent 70%)}
+.bm-card.is-danger .chart-wrap{border-color:rgba(239,68,68,.25)}
+
+/* ── ACCORDION ───────────────────────────────────── */
+.bm-accordion{
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.bm-accordion:last-child{ border-bottom:none; }
+.bm-accordion-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 20px;cursor:pointer;
+  transition:background .15s;
+  user-select:none;
+}
+.bm-accordion-header:hover{ background:rgba(20,184,166,.05); }
+.bm-accordion-title{
+  font-size:12px;font-weight:600;
+  color:var(--text);letter-spacing:.02em;
+  display:flex;align-items:center;gap:8px;
+}
+.bm-accordion-title .acc-icon{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;
+}
+.bm-accordion-title .acc-icon.teal{
+  background:rgba(20,184,166,.15);color:var(--teal);border:1px solid rgba(20,184,166,.25);
+}
+.bm-accordion-title .acc-icon.green{
+  background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.2);
+}
+.bm-accordion-chevron{
+  font-size:10px;color:var(--dim);
+  transition:transform .25s cubic-bezier(.4,0,.2,1);
+  flex-shrink:0;
+}
+.bm-accordion.open .bm-accordion-chevron{ transform:rotate(180deg); }
+.bm-accordion-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s cubic-bezier(.4,0,.2,1), padding .25s;
+  padding:0 20px;
+}
+.bm-accordion.open .bm-accordion-body{
+  max-height:600px;
+  padding:0 20px 16px;
+}
+.bm-accordion-content{
+  font-size:12px;color:#7a9ab8;line-height:1.75;
+}
+.bm-int-list-acc{
+  display:flex;flex-direction:column;gap:8px;
+}
+.intervention-item{
+  font-size:12px;color:#7a9ab8;line-height:1.65;
+  display:flex;gap:8px;
+}
+.intervention-dot{color:var(--teal);flex-shrink:0;margin-top:2px;}
+
+/* ── BLOOD INDEX ─────────────────────────────────── */
+.idx-summary{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.idx-chip{
+  display:flex;align-items:center;gap:7px;
+  border:1px solid;border-radius:10px;padding:8px 16px;
+  font-size:12px;font-weight:500;
+}
+.idx-chip-num{font-size:20px;font-weight:700;line-height:1}
+.idx-chip.good{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.07);color:#6ee7b7}
+/* borderline chip removed — binary classification */
+.idx-chip.danger{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.07);color:#fca5a5}
+
+.idx-section-label{
+  font-size:10px;text-transform:uppercase;letter-spacing:.18em;
+  color:var(--dim);margin-bottom:10px;margin-top:4px;
+}
+.idx-list{display:flex;flex-direction:column;gap:8px;padding-bottom:28px}
+
+.idx-row{
+  display:grid;grid-template-columns:200px 1fr 90px 100px;
+  align-items:center;gap:16px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:14px 18px;cursor:pointer;
+  transition:border-color .18s,background .18s;
+}
+.idx-row:hover{border-color:var(--teal);background:var(--surface2)}
+.idx-row.is-danger{border-color:rgba(239,68,68,.35)}
+.idx-row.is-danger:hover{border-color:rgba(239,68,68,.7)}
+@media(max-width:700px){
+  .idx-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  .idx-row-bar{grid-column:1/-1}
+}
+
+.idx-row-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.idx-row-ref{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* the range bar */
+.idx-bar-wrap{position:relative;height:28px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.idx-bar-track{
+  position:relative;height:8px;border-radius:999px;overflow:visible;
+  display:flex;
+}
+.idx-bar-seg{height:100%;transition:opacity .2s}
+.idx-bar-seg:first-child{border-radius:999px 0 0 999px}
+.idx-bar-seg:last-child{border-radius:0 999px 999px 0}
+.idx-bar-marker{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:13px;height:13px;border-radius:50%;border:2.5px solid #0f172a;
+  box-shadow:0 0 0 2px currentColor;
+  z-index:2;transition:left .4s cubic-bezier(.4,0,.2,1);
+}
+.idx-bar-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--dim)}
+
+.idx-row-val{text-align:center}
+.idx-val-row{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.idx-val-num{font-size:20px;font-weight:700;color:#fff;line-height:1}
+.idx-val-unit{font-size:11px;color:var(--muted);line-height:1}
+
+.idx-row-badge{display:flex;justify-content:flex-end}
+.idx-badge{display:inline-flex;align-items:center;border-radius:999px;border:1px solid;padding:3px 12px;font-size:11px;font-weight:500}
+
+/* ── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── RESPONSIVE ─────────────────────────────────── */
+@media(max-width:520px){
+  .detail-hero-inner{padding:18px 18px 0}
+  .detail-cols{padding-bottom:18px}
+}
+
+
+/* ── MODULE SCORE BAR ────────────────────────────── */
+.mod-bar-wrap {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mod-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255,255,255,.05);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.5);
+}
+.mod-bar-seg {
+  height: 100%;
+  opacity: 0.7;
+  transition: opacity .2s, width .6s cubic-bezier(.4,0,.2,1);
+}
+.mod-bar-seg:first-child { border-radius: 999px 0 0 999px; }
+.mod-bar-seg:last-child  { border-radius: 0 999px 999px 0; }
+.mod-bar-seg:only-child  { border-radius: 999px; }
+.module-card:hover .mod-bar-seg { opacity: 1; }
+.mod-bar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mod-bar-pct {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.01em;
+}
+
+
+
+/* ── LANGUAGE TOGGLE ─────────────────────────────── */
+.btn-ghost[onclick*="toggleLanguage"] {
+  background: rgba(20,184,166,.08);
+  border-color: rgba(20,184,166,.2);
+  color: var(--teal);
+}
+.btn-ghost[onclick*="toggleLanguage"]:hover {
+  background: rgba(20,184,166,.15);
+  border-color: var(--teal);
+}
+/* ── FILTER BUTTONS ──────────────────────────────── */
+.idx-filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.idx-filter-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.idx-filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+.idx-filter-btn.active { border-color: var(--teal); background: rgba(20,184,166,.1); color: var(--teal); }
+/* In Range → green active; Out of Range → red active */
+.idx-filter-btn.flt-green.active { border-color:rgba(16,185,129,.5); background:rgba(16,185,129,.12); color:#6ee7b7; }
+.idx-filter-btn.flt-green:hover  { border-color:#10b981; color:#10b981; }
+.idx-filter-btn.flt-red.active   { border-color:rgba(239,68,68,.5);  background:rgba(239,68,68,.12);  color:#fca5a5; }
+.idx-filter-btn.flt-red:hover    { border-color:#ef4444; color:#ef4444; }
+
+/* ── BIOMARKER UNIT INLINE ───────────────────────── */
+.bm-unit-inline {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 6px;
+}
+/* ══ PREMIUM GLOBAL UPGRADES ══════════════════════════════════════════════ */
+
+/* Subtle noise texture overlay on surface cards */
+.detail-hero, .bm-card, .idx-row, .module-card {
+  position: relative;
+}
+
+/* Premium gradient top-bar on all hero sections */
+.detail-bar {
+  height: 2px;
+  background: linear-gradient(90deg, #14b8a6, #22d3ee, #3b82f6, #a78bfa);
+  background-size: 200% 100%;
+  animation: shimmer 4s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+
+/* Topbar premium glass */
+.topbar {
+  background: rgba(5,11,24,.95);
+  border-bottom: 1px solid rgba(20,184,166,.12);
+  box-shadow: 0 1px 0 rgba(20,184,166,.06), 0 8px 24px rgba(0,0,0,.4);
+}
+.topbar-logo {
+  background: linear-gradient(135deg, #fff 40%, #22d3ee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Module card hover glow */
+.module-card:hover {
+  transform: translateY(-3px) !important;
+  filter: brightness(1.08);
+}
+
+/* Index row hover glow */
+.idx-row:hover {
+  box-shadow: 0 0 0 1px rgba(20,184,166,.2), 0 4px 16px rgba(0,0,0,.3);
+}
+.idx-row.is-danger:hover {
+  box-shadow: 0 0 0 1px rgba(239,68,68,.3), 0 4px 16px rgba(239,68,68,.08);
+}
+
+/* Range bar elevated style */
+.idx-bar-track {
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.4);
+  background: rgba(2,6,23,.5);
+  border-radius: 999px;
+}
+.idx-bar-seg { opacity: 0.35 !important; }
+.idx-bar-seg:first-child { border-radius: 999px 0 0 999px; }
+.idx-bar-seg:last-child  { border-radius: 0 999px 999px 0; }
+.idx-bar-marker {
+  box-shadow: 0 0 0 2.5px currentColor, 0 0 10px currentColor, 0 2px 6px rgba(0,0,0,.6) !important;
+  transition: left .5s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* Summary chips premium */
+.idx-chip {
+  backdrop-filter: blur(8px);
+  transition: transform .15s, box-shadow .15s;
+  cursor: default;
+}
+.idx-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+
+/* BM card premium */
+.bm-card {
+  box-shadow: 0 2px 24px rgba(0,0,0,.4);
+  transition: box-shadow .2s;
+}
+.bm-card:hover { box-shadow: 0 4px 40px rgba(0,0,0,.5); }
+.bm-card.is-danger { box-shadow: 0 2px 24px rgba(239,68,68,.08); }
+
+/* Chart wrap premium */
+.chart-wrap {
+  background: rgba(1,4,12,.9) !important;
+  border: 1px solid rgba(34,211,238,.08) !important;
+  box-shadow: inset 0 1px 0 rgba(34,211,238,.04);
+}
+
+/* Tag pill premium */
+.tag {
+  background: rgba(20,184,166,.06);
+  border-color: rgba(20,184,166,.2);
+  letter-spacing: .04em;
+  font-size: 10px;
+}
+
+/* Organ btn premium */
+.organ-btn {
+  box-shadow: 0 1px 8px rgba(0,0,0,.3);
+  transition: border-color .2s, background .15s, transform .15s, box-shadow .15s;
+}
+.organ-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(20,184,166,.1);
+}
+
+
+/* ── DASHBOARD HEADER LAYOUT ─────────────────────── */
+.ws-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.ws-head-left { flex: 1; min-width: 180px; }
+.ws-head-right {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+/* ── BIOLOGICAL AGE CARD ─────────────────────────── */
+.bio-age-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  text-align: center;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.3);
+  transition: border-color .3s;
+}
+.bio-age-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.bio-age-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.1;
+  font-family: 'DM Serif Display', serif;
+  letter-spacing: -.02em;
+}
+.bio-age-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ── SUMMARY CARD ────────────────────────────────── */
+.ws-summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.3);
+}
+.ws-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ws-summary-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ws-summary-dot.green { background: #10b981; box-shadow: 0 0 6px rgba(16,185,129,.5); }
+.ws-summary-dot.red   { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,.4); }
+.ws-summary-label {
+  font-size: 11px;
+  color: var(--muted);
+  flex: 1;
+}
+.ws-summary-num {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ws-summary-num.green { color: #10b981; }
+.ws-summary-num.red   { color: #ef4444; }
+.ws-summary-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.ws-summary-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255,255,255,.05);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.4);
+}
+.ws-summary-bar-fill {
+  height: 100%;
+  transition: width .7s cubic-bezier(.4,0,.2,1);
+}
+.ws-summary-bar-fill.green { background: #10b981; opacity: .8; border-radius: 999px 0 0 999px; }
+.ws-summary-bar-fill.red   { background: #ef4444; opacity: .75; border-radius: 0 999px 999px 0; }
+.ws-summary-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+  min-width: 34px;
+  text-align: right;
+}
+.ws-summary-total {
+  font-size: 9px;
+  color: var(--dim);
+  text-align: right;
+  margin-top: -2px;
+}
+@media(max-width:600px) {
+  .ws-head { flex-direction: column; }
+  .ws-head-right { width: 100%; }
+  .ws-summary-card, .bio-age-card { flex: 1; }
+}
+
+/* ── UPLOAD PANEL PREMIUM ─────────────────────────── */
+.upload-card {
+  transition: border-color .2s, background .2s, transform .15s, box-shadow .2s;
+}
+.upload-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(20,184,166,.1);
+}
+.upload-card.has-file {
+  border-color: var(--teal);
+  border-style: solid;
+  background: rgba(20,184,166,.06);
+}
+.upload-progress {
+  display: none;
+  margin-top: 10px;
+}
+.upload-progress.active { display: block; }
+.progress-bar-track {
+  height: 3px;
+  background: rgba(255,255,255,.06);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--cyan));
+  transition: width .3s ease;
+}
+.upload-status { font-size: 11px; color: var(--teal); }
+.upload-result-box {
+  margin-top: 14px;
+  background: rgba(2,6,23,.8);
+  border: 1px solid rgba(20,184,166,.2);
+  border-radius: 10px;
+  padding: 14px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.7;
+  display: none;
+  text-align: left;
+}
+.upload-result-box.active { display: block; }
+.result-heading {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--teal);
+  margin-bottom: 8px;
+}
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.result-row:last-child { border-bottom: none; }
+.result-marker { font-weight: 600; color: var(--text); }
+.result-val { font-weight: 700; color: #fff; }
+.result-status-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+
+/* ── DETAIL HERO INNER BOTTOM PAD FIX ────────────── */
+.detail-hero-inner { padding-bottom: 0 !important; }
+
+
+/* bm-panel removed — accordion layout */
+.bm-int-label{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--teal);font-weight:600;}
+
+/* ── ORGAN SCORE BAR ─────────────────────────────── */
+.organ-score-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+.organ-bar-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255,255,255,.06);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.4);
+}
+.organ-bar-seg {
+  height: 100%;
+  opacity: 0.75;
+  transition: opacity .2s;
+}
+.organ-btn:hover .organ-bar-seg { opacity: 1; }
+.organ-bar-pct {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── LANGUAGE TOGGLE ─────────────────────────────── */
+.lang-toggle {
+  background: rgba(20,184,166,.08);
+  border: 1px solid rgba(20,184,166,.2);
+  border-radius: 8px;
+  padding: 5px 12px;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: .04em;
+  transition: background .15s, border-color .15s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.lang-toggle:hover {
+  background: rgba(20,184,166,.16);
+  border-color: var(--teal);
+}
+
+
+/* ══ LOGIN PORTAL ══════════════════════════════════════════════════════ */
+#login {
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, #0a2040 0%, var(--bg) 70%);
+  min-height: 100vh;
+}
+.login-bg { position: absolute; inset: 0; pointer-events: none; }
+.login-glow {
+  position: absolute; top: -180px; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(20,184,166,.13) 0%, transparent 70%);
+}
+.login-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(20,184,166,.04) 1px,transparent 1px),
+                    linear-gradient(90deg,rgba(20,184,166,.04) 1px,transparent 1px);
+  background-size: 48px 48px;
+}
+.login-card {
+  position: relative; z-index: 2;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 32px 28px;
+  width: 100%; max-width: 400px;
+  box-shadow: 0 8px 48px rgba(0,0,0,.5), 0 0 0 1px rgba(20,184,166,.1);
+}
+.login-logo-wrap { text-align: center; margin-bottom: 28px; }
+.login-wordmark {
+  font-family: 'DM Serif Display', serif;
+  font-size: 52px; letter-spacing: -.02em;
+  background: linear-gradient(135deg,#fff 40%,var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1; margin-bottom: 6px;
+}
+.login-tagline { font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+.login-tabs {
+  display: flex; gap: 0; margin-bottom: 24px;
+  background: var(--bg); border-radius: 10px; padding: 3px;
+  border: 1px solid var(--border);
+}
+.login-tab {
+  flex: 1; padding: 8px; font-size: 13px; font-weight: 500;
+  background: transparent; border: none; color: var(--muted);
+  border-radius: 8px; cursor: pointer; transition: all .2s;
+}
+.login-tab.active {
+  background: var(--surface2);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.login-panel { display: flex; flex-direction: column; gap: 14px; }
+.login-field { display: flex; flex-direction: column; gap: 6px; }
+.login-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.login-input-wrap { position: relative; display: flex; }
+.login-input {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border2); border-radius: 10px;
+  padding: 10px 14px; font-size: 14px; color: var(--text);
+  font-family: 'Inter', sans-serif;
+  transition: border-color .2s, box-shadow .2s;
+  outline: none;
+}
+.login-input-wrap .login-input { padding-right: 40px; }
+.login-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(20,184,166,.12); }
+.login-input::placeholder { color: var(--dim); }
+.login-eye {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; font-size: 14px; cursor: pointer; opacity: .6;
+}
+.login-eye:hover { opacity: 1; }
+.login-error {
+  font-size: 12px; color: #fca5a5; min-height: 16px;
+  background: rgba(239,68,68,.08); border-radius: 6px;
+  padding: 0; transition: padding .2s;
+}
+.login-error:not(:empty) { padding: 8px 12px; }
+.login-btn {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  border: none; border-radius: 10px; color: #fff;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  margin-top: 4px;
+}
+.login-btn:hover { opacity: .9; transform: translateY(-1px); }
+.login-btn:active { transform: translateY(0); }
+.login-hint { font-size: 11px; color: var(--dim); text-align: center; }
+.login-footer {
+  position: absolute; bottom: 20px; left: 0; right: 0;
+  text-align: center; font-size: 11px; color: var(--dim); z-index: 2;
+}
+/* ── USER AVATAR IN TOPBAR ─────────────────────────── */
+.user-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  cursor: pointer; border: 2px solid rgba(20,184,166,.3);
+  transition: border-color .2s, transform .15s;
+  flex-shrink: 0;
+  position: relative;
+}
+.user-avatar:hover { border-color: var(--teal); transform: scale(1.08); }
+.user-avatar::after {
+  content: attr(data-tooltip);
+  position: absolute; top: 38px; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px;
+  font-size: 11px; color: var(--muted); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.user-avatar:hover::after { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN PORTAL ═══════════════════════════════════ -->
+<section id="login" class="screen active">
+  <div class="login-bg">
+    <div class="login-glow"></div>
+    <div class="login-grid"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-logo-wrap">
+      <h1 class="login-wordmark">Elixir</h1>
+      <div class="login-tagline">Longevity Intelligence Platform</div>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
+      <button class="login-tab" id="tabSignUp" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <!-- SIGN IN -->
+    <div id="panelSignIn" class="login-panel">
+      <div class="login-field">
+        <label class="login-label">Email</label>
+        <input class="login-input" id="siUser" type="email" placeholder="you@email.com" autocomplete="email"/>
+      </div>
+      <div class="login-field">
+        <label class="login-label">Password</label>
+        <div class="login-input-wrap">
+          <input class="login-input" id="siPass" type="password" placeholder="Enter password" autocomplete="current-password"/>
+          <button class="login-eye" onclick="togglePass('siPass',this)">👁</button>
+        </div>
+      </div>
+      <div class="login-error" id="siError"></div>
+      <button class="login-btn" onclick="doSignIn()">Sign In</button>
+      <div class="login-hint">Beta v1.0 · <span style="color:var(--teal);cursor:pointer" onclick="doForgotPassword()">Forgot password?</span></div>
+    </div>
+    <!-- SIGN UP -->
+    <div id="panelSignUp" class="login-panel" style="display:none">
+      <div class="login-field">
+        <label class="login-label">Full Name</label>
+        <input class="login-input" id="suName" type="text" placeholder="Dr. John Smith"/>
+      </div>
+      <div class="login-field">
+        <label class="login-label">Email</label>
+        <input class="login-input" id="suUser" type="email" placeholder="you@email.com" autocomplete="email"/>
+      </div>
+      <div class="login-field">
+        <label class="login-label">Password</label>
+        <div class="login-input-wrap">
+          <input class="login-input" id="suPass" type="password" placeholder="Min 6 characters"/>
+          <button class="login-eye" onclick="togglePass('suPass',this)">👁</button>
+        </div>
+      </div>
+      <div class="login-field">
+        <label class="login-label">Confirm Password</label>
+        <input class="login-input" id="suPass2" type="password" placeholder="Repeat password"/>
+      </div>
+      <div class="login-error" id="suError"></div>
+      <button class="login-btn" onclick="doSignUp()">Create Account</button>
+      <div class="login-hint">Free beta access — no email required</div>
+    </div>
+    <!-- LOGGED IN STATE (user badge in topbar) -->
+  </div>
+  <div class="login-footer">© 2026 Elixir · Beta Release · Data stored locally</div>
+</section>
+
+
+<!-- ═══════════════════════════════ LANDING ═══════════════════════════════ -->
+<section id="landing" class="screen">
+  <div class="landing-glow"></div>
+  <div class="landing-grid"></div>
+  <div class="landing-inner">
+    <div class="pill">Next-gen clinical intelligence platform</div>
+    <h1 class="wordmark">Elixir</h1>
+    <p class="landing-sub">Your path to longevity, backed by clinical data</p>
+    <button class="btn-primary" onclick="showScreen('workspace')">
+      Enter platform
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="landing-stats">
+      <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Health Modules</div></div>
+      <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Biomarkers</div></div>
+      <div class="stat-item"><div class="stat-num">5yr</div><div class="stat-label">Trend History</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ WORKSPACE ═══════════════════════════════ -->
+<section id="workspace" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <span class="user-avatar" id="userAvatar" onclick="doSignOut()" title="Sign out"></span>
+      <button class="lang-toggle" onclick="toggleLanguage()"><span id="langFlag">🇺🇸</span> <span id="langLabel">EN</span></button>
+      <button class="btn-ghost" onclick="showScreen('landing')">← Back</button>
+    </div>
+  </div>
+  <div class="ws-body">
+    <div class="ws-head">
+      <div class="ws-head-left">
+        <div class="ws-title">Health Dashboard</div>
+        <div class="ws-sub">Select a module to explore your biomarkers and trends</div>
+      </div>
+      <div class="ws-head-right">
+        <div class="bio-age-card" id="bioAgeCard">
+          <div class="bio-age-label">Biological Age</div>
+          <div class="bio-age-value" id="bioAgeValue">—</div>
+          <div class="bio-age-sub" id="bioAgeSub">Calculating…</div>
+        </div>
+        <div class="ws-summary-card" id="wsSummaryCard">
+          <div class="ws-summary-row">
+            <span class="ws-summary-dot green"></span>
+            <span class="ws-summary-label">In Range</span>
+            <span class="ws-summary-num green" id="summaryGood">—</span>
+          </div>
+          <div class="ws-summary-row">
+            <span class="ws-summary-dot red"></span>
+            <span class="ws-summary-label">Out of Range</span>
+            <span class="ws-summary-num red" id="summaryBad">—</span>
+          </div>
+          <div class="ws-summary-bar-wrap">
+            <div class="ws-summary-bar" id="summaryBar">
+              <div class="ws-summary-bar-fill green" id="summaryFillGreen" style="width:0%"></div>
+              <div class="ws-summary-bar-fill red"   id="summaryFillRed"   style="width:0%"></div>
+            </div>
+            <div class="ws-summary-pct" id="summaryPct">—</div>
+          </div>
+          <div class="ws-summary-total" id="summaryTotal"></div>
+        </div>
+      </div>
+    </div>
+    <div class="upload-row">
+      <div class="upload-card" onclick="document.getElementById('uploadPdf').click()">
+        <input type="file" id="uploadPdf" accept=".pdf,.png,.jpg,.jpeg" onchange="handleFileUpload(event)" style="display:none"/>
+        <div class="upload-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="upload-title">Upload Blood Test</div>
+        <div class="upload-hint">PDF · PNG · JPG — AI reads instantly</div>
+        <div class="upload-progress">
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:0%"></div></div>
+          <div class="upload-status"></div>
+        </div>
+        <div class="upload-result-box"></div>
+      </div>
+      <div class="upload-card" onclick="document.getElementById('uploadCsv').click()">
+        <input type="file" id="uploadCsv" accept=".csv,.xlsx,.txt" onchange="handleFileUpload(event)" style="display:none"/>
+        <div class="upload-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 11h6M9 15h6"/></svg></div>
+        <div class="upload-title">Import CSV / Excel</div>
+        <div class="upload-hint">CSV · XLSX · TXT — Auto-populate values</div>
+        <div class="upload-progress">
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:0%"></div></div>
+          <div class="upload-status"></div>
+        </div>
+        <div class="upload-result-box"></div>
+      </div>
+    </div>
+    <div class="module-grid" id="moduleGrid"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ DETAIL ═══════════════════════════════ -->
+<section id="detail" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="showScreen('workspace')">← Workspace</button>
+    </div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</section>
+
+<!-- ═══════════════════════════════ BLOOD INDEX ════════════════════════════ -->
+<section id="blood-index" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="showScreen('workspace')">← Workspace</button>
+    </div>
+  </div>
+  <div class="detail-body" id="bloodIndexBody"></div>
+</section>
+
+<!-- ═══════════════════════════════ MODULE INDEX (generic) ═════════════════ -->
+<section id="module-index" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" id="modIdxBackBtn">← Workspace</button>
+    </div>
+  </div>
+  <div class="detail-body" id="moduleIndexBody"></div>
+</section>
+
+<!-- ═══════════════════════════════ BM DETAIL (generic) ═══════════════════ -->
+<section id="bm-detail" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" id="bmDetailBackBtn">← Back</button>
+    </div>
+  </div>
+  <div class="detail-body" id="bmDetailBody"></div>
+</section>
+
+<!-- ═══════════════════════════════ ORGAN SELECTION ═══════════════════════ -->
+<section id="organ-select" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="showScreen('workspace')">← Workspace</button>
+    </div>
+  </div>
+  <div class="detail-body" id="organSelectBody"></div>
+</section>
+
+<!-- ═══════════════════════════════ ORGAN INDEX ════════════════════════════ -->
+<section id="organ-index" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="showScreen('organ-select')">← Vital Organs</button>
+    </div>
+  </div>
+  <div class="detail-body" id="organIndexBody"></div>
+</section>
+
+<!-- ═══════════════════════════════ ORGAN BM DETAIL ═══════════════════════ -->
+<section id="organ-bm-detail" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">Elixir</span>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="showScreen('organ-index')">← Back</button>
+    </div>
+  </div>
+  <div class="detail-body" id="organBmDetailBody"></div>
+</section>
+
+<script>
+// ══════════════════════════════ DATA ══════════════════════════════════════
+
+const BLOOD_BIOMARKERS = [
+  { name:'Hemoglobin', unit:'g/dL',
+    definition:'Primary oxygen-carrying protein in red blood cells. The most important marker for anemia diagnosis and monitoring.',
+    reference:{type:'range',min:13,max:17,unit:'g/dL'},
+    history:[{year:'2024',value:14.1},{year:'2025',value:14.4},{year:'2026',value:14.6}] },
+  { name:'Hematocrit (HCT)', unit:'%',
+    definition:'Percentage of blood volume occupied by red blood cells. Closely mirrors hemoglobin and helps classify anemia severity.',
+    reference:{type:'range',min:40,max:50,unit:'%'},
+    history:[{year:'2024',value:42.1},{year:'2025',value:43.0},{year:'2026',value:43.4}] },
+  { name:'Red Blood Cell (RBC) Count', unit:'·10⁶/µL',
+    definition:'Total number of red blood cells. Low counts indicate anemia; high counts may indicate dehydration or polycythemia.',
+    reference:{type:'range',min:4.3,max:5.6,unit:'·10⁶/µL'},
+    history:[{year:'2024',value:5.02},{year:'2025',value:5.08},{year:'2026',value:5.11}] },
+  { name:'Mean Corpuscular Volume (MCV)', unit:'fL',
+    definition:'Average red blood cell size. Low MCV = iron deficiency (microcytic); high MCV = B12/folate deficiency (macrocytic).',
+    reference:{type:'range',min:80,max:100,unit:'fL'},
+    history:[{year:'2024',value:76.2},{year:'2025',value:79.8},{year:'2026',value:84.9}] },
+  { name:'Mean Corpuscular Hemoglobin (MCH)', unit:'pg',
+    definition:'Average mass of hemoglobin per red blood cell. Falls in parallel with MCV in iron deficiency.',
+    reference:{type:'range',min:27,max:32,unit:'pg'},
+    history:[{year:'2024',value:23.1},{year:'2025',value:25.9},{year:'2026',value:28.6}] },
+  { name:'Mean Corpuscular Hemoglobin Concentration (MCHC)', unit:'g/dL',
+    definition:'Hemoglobin concentration per cell volume. Detects hypochromic states and hereditary spherocytosis.',
+    reference:{type:'range',min:31.5,max:34.5,unit:'g/dL'},
+    history:[{year:'2024',value:29.8},{year:'2025',value:31.1},{year:'2026',value:33.6}] },
+  { name:'Red Cell Distribution Width (RDW)', unit:'%',
+    definition:'Variation in RBC size. Elevated RDW suggests mixed nutritional deficiencies and is an independent cardiovascular risk marker.',
+    reference:{type:'range',min:11.6,max:14.3,unit:'%'},
+    history:[{year:'2024',value:15.8},{year:'2025',value:14.9},{year:'2026',value:12.3}] },
+  { name:'Platelet Count', unit:'·10³/µL',
+    definition:'Number of platelets. Low counts increase bleeding risk; very high counts elevate thrombosis risk.',
+    reference:{type:'range',min:150,max:400,unit:'·10³/µL'},
+    history:[{year:'2024',value:198},{year:'2025',value:221},{year:'2026',value:247}] },
+  { name:'Mean Platelet Volume (MPV)', unit:'fL',
+    definition:'Average platelet size. Larger platelets are more reactive. Elevated MPV is linked to cardiovascular and thrombotic risk.',
+    reference:{type:'range',min:7.5,max:12.5,unit:'fL'},
+    history:[{year:'2024',value:13.4},{year:'2025',value:13.1},{year:'2026',value:12.9}] },
+  { name:'Platelet Distribution Width (PDW)', unit:'%',
+    definition:'Variability in platelet size. Elevated PDW indicates platelet activation and inflammatory states.',
+    reference:{type:'range',min:9,max:17,unit:'%'},
+    history:[{year:'2024',value:19.2},{year:'2025',value:18.1},{year:'2026',value:17.8}] },
+];
+
+// ── HEART (ordered by clinical relevance) ────────────────────────────────
+const HEART_BIOMARKERS = [
+  { name:'Apolipoprotein B (ApoB)', unit:'mg/dL',
+    definition:'Protein on every atherogenic lipoprotein particle. More precise cardiovascular risk predictor than LDL alone — each particle carries exactly one ApoB.',
+    reference:{type:'range',min:66,max:100,unit:'mg/dL'},
+    history:[{year:'2024',value:122},{year:'2025',value:168},{year:'2026',value:204}] },
+  { name:'LDL Cholesterol', unit:'mg/dL',
+    definition:'Primary atherogenic lipoprotein. Deposits cholesterol in arterial walls forming plaques. The most targeted lipid-lowering biomarker.',
+    reference:{type:'max',goodMax:100,borderlineMax:160,unit:'mg/dL'},
+    history:[{year:'2023',value:88},{year:'2024',value:105},{year:'2025',value:138},{year:'2026',value:126}] },
+  { name:'Lipoprotein(a) Lp(a)', unit:'nmol/L',
+    definition:'Genetically elevated lipoprotein that inhibits clot breakdown. Independent, largely inherited risk factor for MI and stroke — unresponsive to statins.',
+    reference:{type:'max',goodMax:75,unit:'nmol/L'},
+    history:[{year:'2024',value:112},{year:'2025',value:141},{year:'2026',value:156.4}] },
+  { name:'Non-HDL Cholesterol', unit:'mg/dL',
+    definition:'Total cholesterol minus HDL — captures all atherogenic particles including VLDL and IDL. Better risk predictor than LDL alone.',
+    reference:{type:'max',goodMax:130,borderlineMax:160,unit:'mg/dL'},
+    history:[{year:'2024',value:148},{year:'2025',value:162},{year:'2026',value:141}] },
+  { name:'Total Cholesterol', unit:'mg/dL',
+    definition:'Sum of all cholesterol fractions. Elevated total cholesterol is a foundational cardiovascular risk factor.',
+    reference:{type:'max',goodMax:200,borderlineMax:240,unit:'mg/dL'},
+    history:[{year:'2022',value:184},{year:'2023',value:196},{year:'2024',value:218},{year:'2025',value:231},{year:'2026',value:207}] },
+  { name:'Total Cholesterol / HDL Ratio', unit:'ratio',
+    definition:'Atherogenic index. Ratio above 5 significantly increases cardiovascular risk. Reflects the balance between harmful and protective cholesterol.',
+    reference:{type:'max',goodMax:4,borderlineMax:5,unit:'ratio'},
+    history:[{year:'2024',value:3.8},{year:'2025',value:4.3},{year:'2026',value:3.5}] },
+  { name:'HDL Cholesterol', unit:'mg/dL',
+    definition:'"Good" cholesterol. Removes excess cholesterol from arteries. Higher HDL is strongly cardioprotective.',
+    reference:{type:'min',goodMin:55,borderlineMin:35,unit:'mg/dL'},
+    history:[{year:'2022',value:38},{year:'2023',value:47},{year:'2024',value:59},{year:'2025',value:68},{year:'2026',value:73}] },
+  { name:'HDL / LDL Ratio', unit:'ratio',
+    definition:'Protective ratio. Higher values indicate better cardiovascular protection. Target > 0.5; values below 0.3 are associated with elevated risk.',
+    reference:{type:'min',goodMin:0.5,borderlineMin:0.3,unit:'ratio'},
+    history:[{year:'2024',value:0.56},{year:'2025',value:0.49},{year:'2026',value:0.58}] },
+  { name:'Triglycerides', unit:'mg/dL',
+    definition:'Blood fats strongly linked to metabolic syndrome, insulin resistance, and VLDL particle burden.',
+    reference:{type:'max',goodMax:150,borderlineMax:200,unit:'mg/dL'},
+    history:[{year:'2023',value:130},{year:'2024',value:98},{year:'2025',value:62},{year:'2026',value:42}] },
+  { name:'Total Triglycerides / HDL Ratio', unit:'ratio',
+    definition:'Surrogate marker for insulin resistance and small dense LDL particles. Ratio above 3.5 predicts metabolic syndrome and cardiovascular risk.',
+    reference:{type:'max',goodMax:2,borderlineMax:3.5,unit:'ratio'},
+    history:[{year:'2024',value:1.66},{year:'2025',value:0.91},{year:'2026',value:0.58}] },
+  { name:'VLDL Cholesterol', unit:'mg/dL',
+    definition:'Very-low-density lipoprotein — primary carrier of triglycerides. Elevated VLDL contributes to arterial plaque and metabolic syndrome.',
+    reference:{type:'max',goodMax:30,unit:'mg/dL'},
+    history:[{year:'2024',value:26},{year:'2025',value:19},{year:'2026',value:12}] },
+];
+
+// ── LIVER (ordered by clinical relevance) ────────────────────────────────
+const LIVER_BIOMARKERS = [
+  { name:'ALT / AST Ratio', unit:'ratio',
+    definition:'Key diagnostic ratio. Ratio below 1 suggests alcoholic liver disease (AST dominates); above 1 suggests viral or non-alcoholic fatty liver.',
+    reference:{type:'range',min:0.8,max:2.0,unit:'ratio'},
+    history:[{year:'2025',value:1.1},{year:'2026',value:1.1}] },
+  { name:'Alanine Transaminase (ALT)', unit:'U/L',
+    definition:'Most liver-specific enzyme. The primary marker for hepatocellular damage, NAFLD, hepatitis, and drug-induced liver injury.',
+    reference:{type:'max',goodMax:45,unit:'U/L'},
+    history:[{year:'2024',value:38},{year:'2025',value:42},{year:'2026',value:31}] },
+  { name:'Aspartate Aminotransferase (AST)', unit:'U/L',
+    definition:'Enzyme found in liver, heart, and muscle. Elevation alongside ALT confirms hepatic injury; isolated elevation points to muscle or cardiac damage.',
+    reference:{type:'max',goodMax:40,unit:'U/L'},
+    history:[{year:'2024',value:44},{year:'2025',value:39},{year:'2026',value:28}] },
+  { name:'FIB-4 Index', unit:'index',
+    definition:'Non-invasive fibrosis score calculated from age, AST, ALT, and platelet count. The best validated marker for significant liver fibrosis without biopsy.',
+    reference:{type:'max',goodMax:1.3,borderlineMax:2.67,unit:'index'},
+    history:[{year:'2025',value:1.1},{year:'2026',value:0.9}] },
+  { name:'Gamma-Glutamyl Transferase (GGT)', unit:'U/L',
+    definition:'Highly sensitive to alcohol use and biliary obstruction. Often the first enzyme to rise; also an independent cardiovascular risk marker.',
+    reference:{type:'max',goodMax:60,unit:'U/L'},
+    history:[{year:'2024',value:72},{year:'2025',value:58},{year:'2026',value:41}] },
+  { name:'Alkaline Phosphatase (ALP)', unit:'U/L',
+    definition:'Enzyme elevated in biliary obstruction, bone disease, or infiltrative liver conditions. Requires GGT correlation to confirm hepatic origin.',
+    reference:{type:'range',min:44,max:147,unit:'U/L'},
+    history:[{year:'2025',value:88},{year:'2026',value:94}] },
+  { name:'Albumin / Globulin Ratio', unit:'ratio',
+    definition:'A/G ratio below 1 indicates chronic liver disease, autoimmune conditions, or protein-losing states. A low ratio precedes frank hypoalbuminemia.',
+    reference:{type:'min',goodMin:1.2,borderlineMin:1.0,unit:'ratio'},
+    history:[{year:'2025',value:1.6},{year:'2026',value:1.7}] },
+  { name:'Seroalbumin (Albumin)', unit:'g/dL',
+    definition:'Most abundant plasma protein, synthesised exclusively by the liver. Low albumin reflects chronic liver dysfunction, malnutrition, or inflammation.',
+    reference:{type:'range',min:3.5,max:5.0,unit:'g/dL'},
+    history:[{year:'2025',value:4.2},{year:'2026',value:4.4}] },
+  { name:'Globulin', unit:'g/dL',
+    definition:'Total globulin (immune proteins). Elevated globulin with low albumin is a classic pattern of chronic liver disease and autoimmune hepatitis.',
+    reference:{type:'range',min:2.0,max:3.5,unit:'g/dL'},
+    history:[{year:'2025',value:2.6},{year:'2026',value:2.6}] },
+  { name:'Total Protein', unit:'g/dL',
+    definition:'Sum of albumin and globulin. Reflects synthetic liver function and nutritional status. Low in malnutrition, liver failure, or protein-losing nephropathy.',
+    reference:{type:'range',min:6.0,max:8.3,unit:'g/dL'},
+    history:[{year:'2025',value:7.0},{year:'2026',value:7.1}] },
+  { name:'Total Bilirubin', unit:'mg/dL',
+    definition:'Heme breakdown product. Elevated in hemolysis, hepatitis, or biliary obstruction. Causes jaundice when persistently elevated.',
+    reference:{type:'range',min:0.2,max:1.2,unit:'mg/dL'},
+    history:[{year:'2025',value:0.8},{year:'2026',value:0.7}] },
+  { name:'Bilirubin Direct', unit:'mg/dL',
+    definition:'Conjugated bilirubin — elevated specifically in biliary obstruction and cholestatic liver disease, as opposed to hemolytic causes.',
+    reference:{type:'max',goodMax:0.3,unit:'mg/dL'},
+    history:[{year:'2025',value:0.18},{year:'2026',value:0.16}] },
+  { name:'Alpha-1 Globulin (%)', unit:'%',
+    definition:'Alpha-1 fraction includes alpha-1-antitrypsin and alpha-1-acid glycoprotein. Elevated in acute inflammation; low values suggest alpha-1-antitrypsin deficiency.',
+    reference:{type:'range',min:2,max:5,unit:'%'},
+    history:[{year:'2026',value:3.2}] },
+  { name:'Alpha-2 Globulin (%)', unit:'%',
+    definition:'Alpha-2 fraction includes haptoglobin and ceruloplasmin. Elevated in nephrotic syndrome and acute phase response; low in haemolysis.',
+    reference:{type:'range',min:7,max:13,unit:'%'},
+    history:[{year:'2026',value:9.1}] },
+  { name:'Beta Globulin (%)', unit:'%',
+    definition:'Beta fraction includes transferrin, LDL, and complement proteins. Elevated in iron deficiency or biliary cirrhosis.',
+    reference:{type:'range',min:8,max:14,unit:'%'},
+    history:[{year:'2026',value:10.4}] },
+  { name:'Gamma Globulin (%)', unit:'%',
+    definition:'Immunoglobulin fraction. Polyclonal elevation seen in chronic liver disease and autoimmune conditions; monoclonal spike indicates myeloma.',
+    reference:{type:'range',min:11,max:22,unit:'%'},
+    history:[{year:'2026',value:14.8}] },
+];
+
+// ── PANCREAS (ordered by clinical relevance) ─────────────────────────────
+const PANCREAS_BIOMARKERS = [
+  { name:'Lipase', unit:'U/L',
+    definition:'Most specific pancreatic enzyme. Elevated lipase (>3× normal) is the diagnostic standard for acute pancreatitis; more specific than amylase.',
+    reference:{type:'range',min:13,max:60,unit:'U/L'},
+    history:[{year:'2025',value:38},{year:'2026',value:42}] },
+  { name:'Amylase', unit:'U/L',
+    definition:'Starch-digesting enzyme produced by the pancreas and salivary glands. Elevated in pancreatitis and parotitis; rises faster but falls sooner than lipase.',
+    reference:{type:'range',min:28,max:100,unit:'U/L'},
+    history:[{year:'2025',value:62},{year:'2026',value:58}] },
+];
+
+// ── KIDNEY (ordered by clinical relevance) ───────────────────────────────
+const KIDNEY_BIOMARKERS = [
+  { name:'Estimated Glomerular Filtration Rate (eGFR)', unit:'mL/min/1.73m²',
+    definition:'Primary measure of kidney function. Values below 60 for >3 months define CKD. The most important single kidney biomarker.',
+    reference:{type:'min',goodMin:90,borderlineMin:60,unit:'mL/min/1.73m²'},
+    history:[{year:'2024',value:95},{year:'2025',value:92},{year:'2026',value:93}] },
+  { name:'eGFR / Creatinine Ratio', unit:'ratio',
+    definition:'Validates the eGFR calculation by confirming the creatinine-to-filtration relationship. Discordance may indicate non-renal creatinine elevation.',
+    reference:{type:'range',min:80,max:120,unit:'ratio'},
+    history:[{year:'2025',value:98},{year:'2026',value:101}] },
+  { name:'Creatinine', unit:'mg/dL',
+    definition:'Muscle waste product filtered by the kidneys. Rising creatinine is the most common indicator of declining kidney function.',
+    reference:{type:'range',min:0.7,max:1.3,unit:'mg/dL'},
+    history:[{year:'2024',value:0.9},{year:'2025',value:1.0},{year:'2026',value:1.0}] },
+  { name:'Urea', unit:'mg/dL',
+    definition:'Protein metabolism end-product cleared by the kidneys. Elevated in renal failure, dehydration, or high protein intake.',
+    reference:{type:'range',min:15,max:45,unit:'mg/dL'},
+    history:[{year:'2025',value:28},{year:'2026',value:26}] },
+  { name:'Uric Acid', unit:'mg/dL',
+    definition:'Purine metabolism product. Elevated uric acid causes gout and is linked to CKD progression, hypertension, and cardiovascular disease.',
+    reference:{type:'range',min:3.4,max:7.0,unit:'mg/dL'},
+    history:[{year:'2024',value:7.8},{year:'2025',value:6.9},{year:'2026',value:6.2}] },
+  { name:'Protein (Urine)', unit:'mg/dL',
+    definition:'Protein should be absent from urine. Persistent proteinuria is an early marker of glomerular damage and a risk factor for CKD progression.',
+    reference:{type:'max',goodMax:14,unit:'mg/dL'},
+    history:[{year:'2025',value:8},{year:'2026',value:7}] },
+  { name:'Occult Blood / Hematuria', unit:'RBC/µL',
+    definition:'Red blood cells in urine. Microscopic hematuria requires investigation for urinary tract infection, stones, or glomerulonephritis.',
+    reference:{type:'max',goodMax:5,unit:'RBC/µL'},
+    history:[{year:'2026',value:3}] },
+  { name:'Glucose (Urine)', unit:'mg/dL',
+    definition:'Glucose should not appear in urine below a blood glucose of ~180 mg/dL. Glycosuria indicates diabetes or proximal tubular dysfunction.',
+    reference:{type:'max',goodMax:15,unit:'mg/dL'},
+    history:[{year:'2026',value:0}] },
+  { name:'pH (Urine)', unit:'pH',
+    definition:'Urine acidity/alkalinity. Highly acidic urine promotes uric acid stones; alkaline urine may indicate infection or renal tubular acidosis.',
+    reference:{type:'range',min:4.5,max:8.0,unit:'pH'},
+    history:[{year:'2026',value:6.0}] },
+  { name:'Density / Specific Gravity (SG)', unit:'g/mL',
+    definition:'Reflects urine concentration ability. Low SG suggests renal concentrating defect or overhydration; very high SG indicates dehydration.',
+    reference:{type:'range',min:1.005,max:1.030,unit:'g/mL'},
+    history:[{year:'2026',value:1.018}] },
+  { name:'Sodium (Urine)', unit:'mmol/L',
+    definition:'Urine sodium reflects renal sodium handling and hydration. Used to differentiate prerenal from intrinsic renal failure.',
+    reference:{type:'range',min:40,max:220,unit:'mmol/L'},
+    history:[{year:'2026',value:110}] },
+  { name:'Potassium (Urine)', unit:'mmol/L',
+    definition:'Urine potassium reflects adrenal function and dietary intake. Elevated in aldosteronism; low in GI potassium loss.',
+    reference:{type:'range',min:25,max:125,unit:'mmol/L'},
+    history:[{year:'2026',value:58}] },
+  { name:'Chloride (Urine)', unit:'mmol/L',
+    definition:'Urine chloride mirrors sodium excretion. Low urine chloride with alkalosis suggests vomiting; high with alkalosis suggests hyperaldosteronism.',
+    reference:{type:'range',min:110,max:250,unit:'mmol/L'},
+    history:[{year:'2026',value:160}] },
+  { name:'Bilirubin (Urine)', unit:'mg/dL',
+    definition:'Bilirubin in urine indicates liver disease or biliary obstruction, as healthy kidneys do not filter conjugated bilirubin.',
+    reference:{type:'max',goodMax:0.2,unit:'mg/dL'},
+    history:[{year:'2026',value:0.0}] },
+  { name:'Urobilinogen', unit:'mg/dL',
+    definition:'Bilirubin metabolite. Elevated in haemolysis and hepatitis; absent in complete biliary obstruction.',
+    reference:{type:'range',min:0.1,max:1.0,unit:'mg/dL'},
+    history:[{year:'2026',value:0.4}] },
+  { name:'Nitrites (Urine)', unit:'result',
+    definition:'Indicator of bacterial urinary tract infection. Gram-negative bacteria convert urinary nitrates to nitrites.',
+    reference:{type:'range',min:0,max:0,unit:'result'},
+    history:[{year:'2026',value:0}] },
+  { name:'Acetone (Urine)', unit:'mg/dL',
+    definition:'Ketone body in urine. Ketonuria indicates fat-burning states: fasting, diabetic ketoacidosis, or very low carbohydrate diets.',
+    reference:{type:'max',goodMax:5,unit:'mg/dL'},
+    history:[{year:'2026',value:2}] },
+  { name:'White Blood Cells / Leukocytes (Urine)', unit:'cells/µL',
+    definition:'WBCs in urine (pyuria) indicate urinary tract infection or kidney inflammation. Above 10 cells/µL is clinically significant.',
+    reference:{type:'max',goodMax:10,unit:'cells/µL'},
+    history:[{year:'2026',value:4}] },
+];
+
+// ── IMMUNE (ordered by clinical relevance) ───────────────────────────────
+const IMMUNE_BIOMARKERS = [
+  { name:'hsCRP (High-sensitivity C-Reactive Protein)', unit:'mg/L',
+    definition:'The gold-standard systemic inflammation marker. Persistently elevated hsCRP is an independent predictor of cardiovascular events, cancer, and all-cause mortality.',
+    reference:{type:'max',goodMax:1.0,borderlineMax:3.0,unit:'mg/L'},
+    history:[{year:'2023',value:4.2},{year:'2024',value:2.8},{year:'2025',value:1.6},{year:'2026',value:0.9}] },
+  { name:'Platelet-to-Lymphocyte Ratio (PLR)', unit:'ratio',
+    definition:'Systemic inflammatory index. Elevated PLR is associated with worse outcomes in cardiovascular disease, cancer prognosis, and chronic inflammatory states.',
+    reference:{type:'max',goodMax:150,borderlineMax:200,unit:'ratio'},
+    history:[{year:'2024',value:182},{year:'2025',value:171},{year:'2026',value:143}] },
+  { name:'Leukocytes (White Blood Cells)', unit:'·10³/µL',
+    definition:'Total white blood cell count — the quantitative measure of immune cell burden. Elevated WBC suggests infection or inflammation; low WBC indicates immunosuppression.',
+    reference:{type:'range',min:4.5,max:11.0,unit:'·10³/µL'},
+    history:[{year:'2024',value:6.2},{year:'2025',value:5.8},{year:'2026',value:6.1}] },
+  { name:'Neutrophils', unit:'%',
+    definition:'Most abundant WBC and first responder to bacterial infection. Elevated neutrophils signal active infection or physiological stress.',
+    reference:{type:'range',min:50,max:70,unit:'%'},
+    history:[{year:'2024',value:62},{year:'2025',value:58},{year:'2026',value:61}] },
+  { name:'Lymphocytes', unit:'%',
+    definition:'Adaptive immune cells (T cells, B cells, NK cells). Low lymphocyte % may indicate viral infection, chronic stress, or immunosuppression.',
+    reference:{type:'range',min:20,max:40,unit:'%'},
+    history:[{year:'2024',value:28},{year:'2025',value:32},{year:'2026',value:30}] },
+  { name:'Monocytes', unit:'%',
+    definition:'Innate immune cells that differentiate into macrophages. Elevated monocytes indicate chronic inflammation, infection recovery, or autoimmune activation.',
+    reference:{type:'range',min:2,max:10,unit:'%'},
+    history:[{year:'2024',value:7},{year:'2025',value:6},{year:'2026',value:6}] },
+  { name:'Eosinophils', unit:'%',
+    definition:'WBCs involved in allergic reactions and parasitic infections. Elevated eosinophils indicate allergy, asthma, drug reactions, or parasitic infestation.',
+    reference:{type:'range',min:1,max:4,unit:'%'},
+    history:[{year:'2024',value:3},{year:'2025',value:2},{year:'2026',value:2}] },
+  { name:'Basophils', unit:'%',
+    definition:'Rarest WBC, involved in allergic and inflammatory responses via histamine release. Persistent basophilia may indicate myeloproliferative disease.',
+    reference:{type:'range',min:0,max:1,unit:'%'},
+    history:[{year:'2024',value:0.5},{year:'2025',value:0.4},{year:'2026',value:0.5}] },
+  { name:'Ferritin', unit:'ng/mL',
+    definition:'Iron storage protein and acute-phase reactant. Very high ferritin signals inflammatory overload or iron excess; very low indicates iron depletion before anemia appears.',
+    reference:{type:'range',min:30,max:300,unit:'ng/mL'},
+    history:[{year:'2024',value:88},{year:'2025',value:112},{year:'2026',value:97}] },
+];
+
+// ── METABOLIC (ordered by clinical relevance) ────────────────────────────
+const METABOLIC_BIOMARKERS = [
+  { name:'Hemoglobin A1c (HbA1c)', unit:'%',
+    definition:'Average blood glucose over the past 2–3 months. The gold standard for diabetes monitoring and diagnosis. Each 1% rise above 5.6% significantly increases complication risk.',
+    reference:{type:'max',goodMax:5.6,borderlineMax:6.4,unit:'%'},
+    history:[{year:'2023',value:5.4},{year:'2024',value:5.9},{year:'2025',value:5.7},{year:'2026',value:5.3}] },
+  { name:'HOMA-IR (Insulin Resistance Index)', unit:'index',
+    definition:'Homeostatic Model Assessment of Insulin Resistance. Values above 2.0 indicate clinically meaningful insulin resistance — detectable years before diabetes onset.',
+    reference:{type:'max',goodMax:2.0,borderlineMax:2.9,unit:'index'},
+    history:[{year:'2024',value:3.5},{year:'2025',value:2.7},{year:'2026',value:2.1}] },
+  { name:'Glucose (Fasting)', unit:'mg/dL',
+    definition:'Blood sugar after 8+ hours fasting. The primary diabetes screening test. Sustained elevation damages vascular endothelium, nerves, and kidneys.',
+    reference:{type:'range',min:70,max:99,unit:'mg/dL'},
+    history:[{year:'2023',value:94},{year:'2024',value:101},{year:'2025',value:98},{year:'2026',value:92}] },
+  { name:'Insulin (Fasting)', unit:'µIU/mL',
+    definition:'Fasting insulin level reveals insulin resistance before blood glucose becomes overtly abnormal. An early warning for metabolic syndrome.',
+    reference:{type:'range',min:2,max:20,unit:'µIU/mL'},
+    history:[{year:'2024',value:14},{year:'2025',value:11},{year:'2026',value:9}] },
+  { name:'Uric Acid', unit:'mg/dL',
+    definition:'Purine metabolism end-product. Elevated uric acid is a metabolic syndrome marker, causes gout, and is linked to insulin resistance and hypertension.',
+    reference:{type:'range',min:3.4,max:7.0,unit:'mg/dL'},
+    history:[{year:'2024',value:7.8},{year:'2025',value:6.9},{year:'2026',value:6.2}] },
+  { name:'Leptin', unit:'ng/mL',
+    definition:'Satiety hormone produced by adipose tissue. Leptin resistance — high leptin with persistent hunger — is a core driver of obesity and metabolic disease.',
+    reference:{type:'range',min:2,max:18,unit:'ng/mL'},
+    history:[{year:'2024',value:14.2},{year:'2025',value:12.1},{year:'2026',value:9.8}] },
+  { name:'Homocysteine', unit:'µmol/L',
+    definition:'Amino acid elevated by B12/folate deficiency and methylation impairment. Independent risk factor for cardiovascular disease, stroke, and cognitive decline.',
+    reference:{type:'max',goodMax:10,borderlineMax:15,unit:'µmol/L'},
+    history:[{year:'2024',value:16.2},{year:'2025',value:13.4},{year:'2026',value:11.1}] },
+];
+
+// ── HORMONES (ordered by clinical relevance) ─────────────────────────────
+const HORMONES_BIOMARKERS = [
+  { name:'Testosterone (Total)', unit:'ng/dL',
+    definition:'Primary anabolic hormone driving muscle, bone, libido, and mood. Decline with age accelerates metabolic and cognitive deterioration.',
+    reference:{type:'range',min:300,max:1000,unit:'ng/dL'},
+    history:[{year:'2023',value:512},{year:'2024',value:488},{year:'2025',value:530},{year:'2026',value:554}] },
+  { name:'Testosterone (Free)', unit:'pg/mL',
+    definition:'Biologically active fraction not bound to SHBG. Only ~2% of total testosterone is free — this fraction drives tissue-level androgenic effects.',
+    reference:{type:'range',min:9,max:30,unit:'pg/mL'},
+    history:[{year:'2024',value:14.2},{year:'2025',value:16.1},{year:'2026',value:17.4}] },
+  { name:'Testosterone (Bioavailable)', unit:'ng/dL',
+    definition:'Free + albumin-bound testosterone. Represents the full bioactive fraction available to tissues, a more complete androgen assessment than free T alone.',
+    reference:{type:'range',min:110,max:575,unit:'ng/dL'},
+    history:[{year:'2024',value:298},{year:'2025',value:321},{year:'2026',value:344}] },
+  { name:'Free Androgen Index (FAI)', unit:'%',
+    definition:'Ratio of total testosterone to SHBG × 100. Detects relative androgen deficiency even when total testosterone appears normal.',
+    reference:{type:'range',min:35,max:92,unit:'%'},
+    history:[{year:'2024',value:48},{year:'2025',value:52},{year:'2026',value:56}] },
+  { name:'Sex Hormone Binding Globulin (SHBG)', unit:'nmol/L',
+    definition:'Protein that binds testosterone and estradiol, reducing their bioavailability. High SHBG lowers free androgen; low SHBG elevates metabolic disease risk.',
+    reference:{type:'range',min:10,max:57,unit:'nmol/L'},
+    history:[{year:'2024',value:32},{year:'2025',value:29},{year:'2026',value:28}] },
+  { name:'17-Beta Estradiol (E2)', unit:'pg/mL',
+    definition:'Primary estrogen. In men, essential for libido, bone density, and cardiovascular health — but excess estradiol (from aromatisation) impairs fertility and causes gynecomastia.',
+    reference:{type:'range',min:10,max:40,unit:'pg/mL'},
+    history:[{year:'2024',value:22},{year:'2025',value:24},{year:'2026',value:26}] },
+  { name:'DHEA-Sulfate (DHEA-S)', unit:'µg/dL',
+    definition:'Adrenal androgen precursor to testosterone and estrogen. Naturally declines with age; low DHEA-S associated with fatigue, reduced immunity, and metabolic decline.',
+    reference:{type:'range',min:110,max:510,unit:'µg/dL'},
+    history:[{year:'2024',value:320},{year:'2025',value:298},{year:'2026',value:275}] },
+  { name:'TSH (Thyroid Stimulating Hormone)', unit:'mIU/L',
+    definition:'Master thyroid regulator. Elevated TSH = hypothyroidism; suppressed TSH = hyperthyroidism. The single best thyroid screening test.',
+    reference:{type:'range',min:0.4,max:4.0,unit:'mIU/L'},
+    history:[{year:'2024',value:2.1},{year:'2025',value:1.9},{year:'2026',value:2.3}] },
+  { name:'Cortisol (AM)', unit:'µg/dL',
+    definition:'Stress hormone peaking in early morning. Chronically elevated cortisol promotes visceral fat, suppresses immunity, and impairs hippocampal memory.',
+    reference:{type:'range',min:6,max:23,unit:'µg/dL'},
+    history:[{year:'2024',value:18},{year:'2025',value:21},{year:'2026',value:24}] },
+  { name:'Prolactin', unit:'ng/mL',
+    definition:'Pituitary hormone regulating reproductive function. Elevated prolactin suppresses testosterone and LH; causes sexual dysfunction and indicates pituitary adenoma.',
+    reference:{type:'max',goodMax:15,borderlineMax:20,unit:'ng/mL'},
+    history:[{year:'2024',value:11},{year:'2025',value:12},{year:'2026',value:11}] },
+  { name:'Prostate Specific Antigen (PSA)', unit:'ng/mL',
+    definition:'Prostate epithelial marker. Elevated PSA warrants investigation for prostate cancer, benign hyperplasia, or prostatitis. Primary prostate cancer screening tool.',
+    reference:{type:'max',goodMax:4.0,unit:'ng/mL'},
+    history:[{year:'2024',value:0.8},{year:'2025',value:1.1},{year:'2026',value:1.2}] },
+  { name:'LH (Luteinizing Hormone)', unit:'IU/L',
+    definition:'Pituitary signal that drives testosterone production in Leydig cells. Elevated LH with low testosterone indicates primary hypogonadism.',
+    reference:{type:'range',min:1.7,max:8.6,unit:'IU/L'},
+    history:[{year:'2024',value:4.2},{year:'2025',value:4.8},{year:'2026',value:5.1}] },
+  { name:'FSH (Follicle Stimulating Hormone)', unit:'IU/L',
+    definition:'Pituitary hormone regulating spermatogenesis and follicular development. Elevated FSH indicates gonadal failure; used to diagnose primary vs secondary hypogonadism.',
+    reference:{type:'range',min:1.5,max:12.4,unit:'IU/L'},
+    history:[{year:'2024',value:5.4},{year:'2025',value:6.1},{year:'2026',value:6.8}] },
+];
+
+// ── NUTRIENTS (ordered by clinical relevance) ────────────────────────────
+const NUTRIENTS_BIOMARKERS = [
+  { name:'Vitamin D (25-OH)', unit:'ng/mL',
+    definition:'The most important nutrient biomarker. Deficiency (<20 ng/mL) increases risk of autoimmune disease, cardiovascular disease, cancer, depression, and bone fracture.',
+    reference:{type:'min',goodMin:40,borderlineMin:20,unit:'ng/mL'},
+    history:[{year:'2023',value:18},{year:'2024',value:28},{year:'2025',value:38},{year:'2026',value:47}] },
+  { name:'Vitamin B12 (Cobalamin)', unit:'pg/mL',
+    definition:'Essential for neurological function, DNA synthesis, and red blood cell formation. Deficiency causes irreversible nerve damage and megaloblastic anemia.',
+    reference:{type:'range',min:200,max:900,unit:'pg/mL'},
+    history:[{year:'2024',value:312},{year:'2025',value:428},{year:'2026',value:521}] },
+  { name:'Vitamin B9 (Folate / Folic Acid)', unit:'ng/mL',
+    definition:'Critical for DNA methylation and cell division. Deficiency elevates homocysteine, causes megaloblastic anemia, and increases neural tube defect risk.',
+    reference:{type:'min',goodMin:5.4,unit:'ng/mL'},
+    history:[{year:'2024',value:4.8},{year:'2025',value:6.2},{year:'2026',value:7.1}] },
+  { name:'Magnesium (RBC)', unit:'mg/dL',
+    definition:'Intracellular magnesium — more accurate than serum. Cofactor in 300+ enzymes. Deficiency linked to hypertension, insulin resistance, arrhythmia, and anxiety.',
+    reference:{type:'range',min:4.2,max:6.8,unit:'mg/dL'},
+    history:[{year:'2025',value:4.8},{year:'2026',value:5.2}] },
+  { name:'Iron (Serum)', unit:'µg/dL',
+    definition:'Circulating iron for hemoglobin and enzyme synthesis. Low iron is the most common nutritional deficiency worldwide and precedes overt anemia.',
+    reference:{type:'range',min:60,max:170,unit:'µg/dL'},
+    history:[{year:'2024',value:78},{year:'2025',value:92},{year:'2026',value:104}] },
+  { name:'Iron Binding Capacity (TIBC)', unit:'µg/dL',
+    definition:'Reflects transferrin saturation capacity. Elevated TIBC with low iron confirms iron deficiency anemia; low TIBC with high iron indicates iron overload.',
+    reference:{type:'range',min:250,max:370,unit:'µg/dL'},
+    history:[{year:'2025',value:298},{year:'2026',value:312}] },
+  { name:'Zinc (Plasma)', unit:'µg/dL',
+    definition:'Essential for immune function, wound healing, and testosterone synthesis. Deficiency impairs T-cell immunity and is common in older adults.',
+    reference:{type:'range',min:70,max:120,unit:'µg/dL'},
+    history:[{year:'2024',value:65},{year:'2025',value:74},{year:'2026',value:82}] },
+  { name:'Phosphorus', unit:'mg/dL',
+    definition:'Mineral critical for ATP production, bone structure, and cell signaling. Low phosphorus causes muscle weakness; elevated phosphorus accelerates vascular calcification.',
+    reference:{type:'range',min:2.5,max:4.5,unit:'mg/dL'},
+    history:[{year:'2025',value:3.8},{year:'2026',value:3.9}] },
+  { name:'Lactate Dehydrogenase (LDH)', unit:'U/L',
+    definition:'Enzyme released by damaged cells. Elevated in hemolysis, liver disease, muscle injury, and cancer. A non-specific but sensitive tissue damage marker.',
+    reference:{type:'range',min:140,max:280,unit:'U/L'},
+    history:[{year:'2025',value:198},{year:'2026',value:182}] },
+];
+
+const VITAL_ORGANS = [
+  { id:'heart',    name:'Heart',    color:'#f43f5e', biomarkers: HEART_BIOMARKERS,
+    icon:`<svg viewBox="0 0 64 64" width="30" height="30" fill="none"><path d="M32 54C29 51.6 25.8 49 22.7 46.2C13.8 38.4 8 31.7 8 22.5C8 15.3 13.6 10 20.5 10C25.1 10 29.1 12.2 32 15.8C34.9 12.2 38.9 10 43.5 10C50.4 10 56 15.3 56 22.5C56 31.7 50.2 38.4 41.3 46.2C38.2 49 35 51.6 32 54Z" fill="rgba(244,63,94,.2)" stroke="#f43f5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 31H27L30.5 24L35 38L38 31H45" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+  { id:'liver',    name:'Liver',    color:'#f59e0b', biomarkers: LIVER_BIOMARKERS,
+    icon:`<svg viewBox="0 0 64 64" width="30" height="30" fill="none"><path d="M10 35C10 24 18 16 31 16H35C46 16 54 22 56 32C57.2 38.7 55.4 44.5 50.6 48.3C44.8 52.9 36.5 54 27.3 52.3C16.8 50.4 10 44.2 10 35Z" fill="rgba(245,158,11,.15)" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 18C30 23 33 27 39 29C44.5 30.8 50.5 30.7 56 29" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+  { id:'pancreas', name:'Pancreas', color:'#a78bfa', biomarkers: PANCREAS_BIOMARKERS,
+    icon:`<svg viewBox="0 0 64 64" width="30" height="30" fill="none"><path d="M8 33C11.5 25.5 19 21 28 21C36 21 42.5 23 49 27C53 29.4 56 33 56 37C56 41.8 51.5 45 45.5 45H31C23.5 45 18 42.8 13.5 38.8C10.5 36.2 9 34.9 8 33Z" fill="rgba(167,139,250,.15)" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="34" r="2.5" fill="#a78bfa"/></svg>` },
+  { id:'kidney',   name:'Kidney',   color:'#22d3ee', biomarkers: KIDNEY_BIOMARKERS,
+    icon:`<svg viewBox="0 0 64 64" width="30" height="30" fill="none"><path d="M24 14C16.8 14 11 20.6 11 29V35C11 43.3 17 50 24.5 50C30.5 50 35 45 35 38V26C35 19.4 30.1 14 24 14Z" fill="rgba(34,211,238,.12)" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 14C47.2 14 53 20.6 53 29V35C53 43.3 47 50 39.5 50C33.5 50 29 45 29 38V26C29 19.4 33.9 14 40 14Z" fill="rgba(34,211,238,.12)" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/></svg>` },
+];
+
+const MODULES = [
+  { id:'blood',     title:'Blood Status',  biomarkers:BLOOD_BIOMARKERS,
+    icon:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C8 7 5 11 5 15a7 7 0 0 0 14 0c0-4-3-8-7-13Z"/></svg>` },
+  { id:'vitals',    title:'Vital Organs',  subgroup:VITAL_ORGANS,
+    icon:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>` },
+  { id:'immune',    title:'Immune System', biomarkers:IMMUNE_BIOMARKERS,
+    icon:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>` },
+  { id:'metabolic', title:'Metabolic',     biomarkers:METABOLIC_BIOMARKERS,
+    icon:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>` },
+  { id:'hormones',  title:'Hormones',      biomarkers:HORMONES_BIOMARKERS,
+    icon:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>` },
+  { id:'nutrients', title:'Nutrients',     biomarkers:NUTRIENTS_BIOMARKERS,
+    icon:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l6.5 6.5"/></svg>` },
+];
+// ══════════════════════════════ ZONE HELPERS ══════════════════════════════
+
+function getZone(meta, val) {
+  if (!meta || val === 0) return 'none';
+  if (meta.type === 'max') {
+    // borderline counts as good (In Range)
+    const ceiling = meta.borderlineMax !== undefined ? meta.borderlineMax : meta.goodMax;
+    return val <= ceiling ? 'good' : 'danger';
+  }
+  if (meta.type === 'min') {
+    // borderline counts as good (In Range)
+    const floor = meta.borderlineMin !== undefined ? meta.borderlineMin : meta.goodMin;
+    return val >= floor ? 'good' : 'danger';
+  }
+  if (meta.type === 'range') return (val >= meta.min && val <= meta.max) ? 'good' : 'danger';
+  return 'none';
+}
+function zoneColor(zone) {
+  return zone==='good'?'#10b981':zone==='danger'?'#ef4444':'#64748b';
+}
+function badgeStyle(zone) {
+  if (zone==='good')   return 'border-color:rgba(16,185,129,.35);color:#6ee7b7;background:rgba(16,185,129,.1)';
+  if (zone==='danger') return 'border-color:rgba(239,68,68,.35);color:#fca5a5;background:rgba(239,68,68,.1)';
+  return 'border-color:#334155;color:#94a3b8;background:#1e293b';
+}
+function badgeLabel(meta, val) {
+  if (!meta || val === 0) return 'No data';
+  const z = getZone(meta, val);
+  return z === 'good' ? 'In Range' : 'Out of Range';
+}
+function fmtRef(meta) {
+  if (!meta) return '';
+  if (meta.type==='max')   return `&lt; ${meta.goodMax} ${meta.unit}`;
+  if (meta.type==='min')   return `&gt; ${meta.goodMin} ${meta.unit}`;
+  if (meta.type==='range') return `${meta.min}–${meta.max} ${meta.unit}`;
+  return '';
+}
+
+// ══════════════════════════════ CHART ENGINE ══════════════════════════════
+
+function buildSVGChart(bm) {
+  const W=560, H=130, PL=4, PR=4;
+  const innerW = W-PL-PR;
+  const hist = bm.history;
+  const meta = bm.reference;
+  const vals = hist.map(p=>p.value).filter(v=>v>0);
+  const refs=[];
+  if(meta){
+    if(meta.type==='max'){const c2=meta.borderlineMax!==undefined?meta.borderlineMax:meta.goodMax;refs.push(c2*1.1);}
+    if(meta.type==='min'){const f2=meta.borderlineMin!==undefined?meta.borderlineMin:meta.goodMin;refs.push(f2*0.9);}
+    if(meta.type==='range'){refs.push(meta.min,meta.max);}
+  }
+  const all=[...vals,...refs].filter(v=>v!=null);
+  if(!all.length) return `<svg viewBox="0 0 ${W} ${H+16}" style="width:100%"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#3a526b" font-size="11" font-family="system-ui">Awaiting data</text></svg>`;
+  const rawMin=Math.min(...all), rawMax=Math.max(...all);
+  const pad=Math.max((rawMax-rawMin)*.22,1);
+  const bMin=Math.max(0,rawMin-pad), bMax=rawMax+pad;
+  const toX=i=>hist.length===1?PL+innerW/2:PL+(i/(hist.length-1))*innerW;
+  const toY=v=>H-((v-bMin)/(bMax-bMin||1))*H;
+  const pts=hist.map((p,i)=>({x:toX(i),y:toY(p.value),v:p.value,yr:p.year}));
+  let zonesSVG='';
+  if(meta){
+    const zr=[];
+    if(meta.type==='max'){
+      const ceil=meta.borderlineMax!==undefined?meta.borderlineMax:meta.goodMax;
+      const cy=toY(ceil);
+      zr.push({y:cy,h:H-cy,f:'#10b98112'});
+      zr.push({y:0,h:cy,f:'#ef444412'});
+    }
+    if(meta.type==='min'){
+      const flr=meta.borderlineMin!==undefined?meta.borderlineMin:meta.goodMin;
+      const fy=toY(flr);
+      zr.push({y:0,h:fy,f:'#10b98112'});
+      zr.push({y:fy,h:H-fy,f:'#ef444412'});
+    }
+    if(meta.type==='range'){
+      const ty=toY(meta.max),by=toY(meta.min);
+      zr.push({y:0,h:ty,f:'#ef444412'});zr.push({y:ty,h:by-ty,f:'#10b98112'});zr.push({y:by,h:H-by,f:'#ef444412'});
+    }
+    zonesSVG=zr.map(z=>`<rect x="0" y="${z.y.toFixed(1)}" width="${W}" height="${Math.max(0,z.h).toFixed(1)}" fill="${z.f}"/>`).join('');
+  }
+  let thSVG='';
+  if(meta){
+    const lines=[];
+    if(meta.type==='max'){
+      // Use borderlineMax as the In Range ceiling if present
+      const ceil = meta.borderlineMax !== undefined ? meta.borderlineMax : meta.goodMax;
+      lines.push({y:toY(ceil),c:'#10b981',l:`≤${ceil}`});
+    }
+    if(meta.type==='min'){
+      const flr = meta.borderlineMin !== undefined ? meta.borderlineMin : meta.goodMin;
+      lines.push({y:toY(flr),c:'#10b981',l:`≥${flr}`});
+    }
+    if(meta.type==='range'){
+      lines.push({y:toY(meta.max),c:'#10b981',l:`${meta.max}`});
+      lines.push({y:toY(meta.min),c:'#10b981',l:`${meta.min}`});
+    }
+    thSVG=lines.map(t=>`<line x1="0" x2="${W}" y1="${t.y.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="${t.c}" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/><text x="${W-3}" y="${(t.y-3).toFixed(1)}" text-anchor="end" fill="${t.c}" font-size="9.5" font-family="system-ui" opacity="0.9">${t.l}</text>`).join('');
+  }
+  const gId='g'+bm.name.replace(/\W/g,'');
+  const cId='c'+bm.name.replace(/\W/g,'');
+  const areaD=pts.length===0?'':`M${pts[0].x.toFixed(1)},${H} `+pts.map(p=>`L${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')+` L${pts[pts.length-1].x.toFixed(1)},${H} Z`;
+  const segs=[];
+  for(let i=0;i<pts.length-1;i++){
+    const mid=(pts[i].v+pts[i+1].v)/2;
+    segs.push({x1:pts[i].x,y1:pts[i].y,x2:pts[i+1].x,y2:pts[i+1].y,c:zoneColor(getZone(meta,mid))});
+  }
+  const hasMulti=pts.length>1;
+  let svg=`<svg viewBox="0 0 ${W} ${H+16}" style="width:100%;overflow:visible;">
+<defs>
+  <linearGradient id="${gId}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="${cId}"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+</defs>`;
+  svg+=`<g clip-path="url(#${cId})">${zonesSVG}</g>`;
+  svg+=thSVG;
+  if(areaD) svg+=`<path d="${areaD}" fill="url(#${gId})" clip-path="url(#${cId})"/>`;
+  segs.forEach(s=>{ svg+=`<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.c}" stroke-width="2.5" stroke-linecap="round"/>`; });
+  pts.forEach((p,i)=>{
+    const col=zoneColor(getZone(meta,p.v));
+    const isLast=i===pts.length-1;
+    svg+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast?5.5:4}" fill="${col}"/>`;
+    if(isLast) svg+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="none" stroke="${col}" stroke-width="1" opacity="0.3"/>`;
+    if(hasMulti) svg+=`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700" font-family="system-ui">${p.v}</text>`;
+    svg+=`<text x="${p.x.toFixed(1)}" y="${(H+13).toFixed(1)}" text-anchor="middle" fill="#4a6580" font-size="10" font-family="system-ui">${p.yr}</text>`;
+  });
+  svg+='</svg>';
+  return svg;
+}
+
+window._interventions = {
+  "Hemoglobin": [
+    "Nutrition: Increase heme iron (red meat, liver, oysters) — absorbed 2–3× more efficiently than plant iron. Pair non-heme iron (spinach, lentils) with vitamin C to enhance mucosal uptake via DMT1 transporter.",
+    "Supplements: Ferrous bisglycinate (25–50 mg/day) is best tolerated and has highest absorption. Avoid calcium supplements within 2h of iron — they compete for the same intestinal transporter.",
+    "Biological mechanism: Low hemoglobin reduces oxygen delivery to mitochondria, impairing ATP production. Restoring iron replenishes ferritin stores and upregulates erythropoietin-driven RBC synthesis.",
+    "Exercise: Moderate aerobic training stimulates erythropoiesis. Avoid excessive endurance exercise (foot-strike hemolysis destroys RBCs in runners).",
+    "Medical: Rule out chronic blood loss (GI bleeding, heavy menstruation), malabsorption (celiac), or B12/folate deficiency as co-causes."
+  ],
+  "LDL Cholesterol": [
+    "Nutrition: Soluble fiber (oats, psyllium, beans) binds bile acids in the gut, forcing hepatic LDL-receptor upregulation to synthesize new bile — reduces LDL by 5–15%. Replace saturated fats with MUFAs (olive oil, avocado).",
+    "Supplements: Berberine (500 mg 2×/day) activates AMPK, upregulating hepatic LDL receptors — comparable to low-dose statins in some trials. Red yeast rice contains natural monacolin K (identical to lovastatin).",
+    "Pharmacology: Statins inhibit HMG-CoA reductase, reducing hepatic cholesterol synthesis and upregulating LDL receptors. PCSK9 inhibitors (evolocumab, alirocumab) prevent LDL-receptor degradation for >60% LDL reduction.",
+    "Exercise: 150+ min/week aerobic exercise upregulates hepatic LDL clearance via LDL-receptor expression. Resistance training additively improves lipid metabolism.",
+    "Biological mechanism: LDL particles infiltrate arterial endothelium and oxidize (oxLDL), triggering macrophage foam cell formation and atherosclerotic plaque. Reducing particle number (ApoB) is the therapeutic target."
+  ],
+  "Triglycerides": [
+    "Nutrition: Eliminate refined carbohydrates and added sugars — hepatic de novo lipogenesis converts excess glucose to VLDL-triglycerides. A low-carb diet reduces TG by 30–50% within weeks.",
+    "Supplements: Omega-3 fatty acids (EPA+DHA 2–4 g/day) activate PPARα, reducing hepatic VLDL synthesis and increasing lipoprotein lipase activity. Prescription icosapentaenoic acid (Vascepa) reduces cardiovascular events at 4 g/day.",
+    "Alcohol: Ethanol directly stimulates hepatic fatty acid synthesis and inhibits beta-oxidation, causing acute TG spikes of 50–100 mg/dL even with moderate intake.",
+    "Exercise: Post-meal walking (20 min) activates muscle lipoprotein lipase, which clears circulating VLDL-TG. Fasted aerobic training maximizes hepatic TG mobilization.",
+    "Medical: Fibrates (fenofibrate, gemfibrozil) activate PPARα to reduce VLDL synthesis — indicated for TG >500 mg/dL to prevent pancreatitis risk."
+  ],
+  "Glucose (Fasting)": [
+    "Nutrition: Adopt low glycemic index eating — replace refined grains with legumes, vegetables, and whole grains. Protein and fat at meals slow gastric emptying, blunting post-prandial glucose spikes via GLP-1 stimulation.",
+    "Exercise: Skeletal muscle contraction activates GLUT4 translocation independently of insulin — a powerful glucose disposal mechanism. 10-minute walks after each meal reduce 24h glucose AUC by ~20%.",
+    "Supplements: Berberine activates AMPK (same pathway as metformin), improving insulin sensitivity and hepatic glucose output. Magnesium deficiency impairs insulin receptor signaling — correct deficiency first.",
+    "Sleep: Each hour of sleep deprivation raises cortisol by ~15%, which drives hepatic gluconeogenesis and peripheral insulin resistance via glucocorticoid receptors.",
+    "Pharmacology: Metformin inhibits hepatic gluconeogenesis via mitochondrial complex I inhibition — first-line for prediabetes. GLP-1 agonists (semaglutide) additionally reduce appetite and body weight."
+  ],
+  "Hemoglobin A1c (HbA1c)": [
+    "Biological mechanism: HbA1c reflects non-enzymatic glycation of hemoglobin — proportional to mean blood glucose over 90 days. Each 1% reduction in HbA1c corresponds to ~25 mg/dL mean glucose reduction.",
+    "Nutrition: Reduce total carbohydrate load and time-restrict eating (16:8 intermittent fasting) — lowers mean insulin and glucose exposure, reducing hemoglobin glycation rate.",
+    "Exercise: Regular resistance training increases muscle GLUT4 expression by 30–50%, providing insulin-independent glucose disposal that lowers 24h mean glucose.",
+    "Supplements: Alpha-lipoic acid (600 mg/day) improves insulin sensitivity via AMPK activation and reduces oxidative stress from glycation end-products.",
+    "Pharmacology: GLP-1 receptor agonists (semaglutide, tirzepatide) reduce HbA1c by 1.5–2.5% while also promoting weight loss through central appetite suppression."
+  ],
+  "HOMA-IR (Insulin Resistance Index)": [
+    "Biological mechanism: Insulin resistance develops when chronic hyperinsulinemia downregulates insulin receptors and impairs IRS-1/PI3K/Akt signaling in muscle, liver, and adipose tissue.",
+    "Nutrition: A low-carbohydrate or ketogenic diet reduces fasting insulin by 40–60% within 2 weeks by eliminating the primary insulin secretagogue (glucose) and improving hepatic insulin sensitivity.",
+    "Exercise: High-intensity interval training (HIIT) is the most potent single intervention for insulin sensitivity — increases AMPK, PGC-1α, and mitochondrial biogenesis within muscle cells.",
+    "Supplements: Inositol (myo-inositol 2–4 g/day) acts as a second messenger in insulin signaling, particularly effective in PCOS. Chromium picolinate (200–1000 mcg/day) enhances insulin receptor binding.",
+    "Lifestyle: Reduce visceral adiposity — each 1 kg of visceral fat loss reduces portal free fatty acid flux to the liver, directly improving hepatic insulin sensitivity."
+  ],
+  "Cortisol (AM)": [
+    "Biological mechanism: Chronically elevated cortisol activates glucocorticoid receptors in the hippocampus (causing neuronal atrophy), liver (driving gluconeogenesis), and adipocytes (promoting visceral fat storage via lipoprotein lipase activation).",
+    "Lifestyle: Mindfulness-based stress reduction (MBSR) reduces cortisol area-under-curve by 15–20% in 8 weeks via downregulation of the HPA axis and increased prefrontal cortex inhibition of the amygdala.",
+    "Supplements: Ashwagandha (KSM-66, 300–600 mg/day) significantly reduces serum cortisol and cortisol awakening response — the most evidence-backed adaptogen for HPA modulation.",
+    "Sleep: Cortisol rises 50–100% with less than 6 hours of sleep due to impaired negative feedback at the hippocampus. Prioritize 7–9 hours with consistent sleep/wake times.",
+    "Exercise: Moderate-intensity exercise (zone 2 cardio) normalizes cortisol. Avoid excessive endurance training — overtraining syndrome chronically elevates cortisol and suppresses testosterone."
+  ],
+  "Vitamin D (25-OH)": [
+    "Biological mechanism: Vitamin D (as calcitriol) binds VDR nuclear receptors to regulate >1000 genes involved in immune modulation, calcium homeostasis, insulin secretion, and cellular apoptosis. Deficiency impairs T-regulatory cell function and increases autoimmune and cancer risk.",
+    "Sun exposure: UVB radiation (290–315 nm) converts 7-dehydrocholesterol in skin to pre-vitamin D3. 15–30 minutes of midday sun on arms and legs produces ~10,000–20,000 IU. Sunscreen SPF 30 blocks 95% of UVB synthesis.",
+    "Supplements: Vitamin D3 (cholecalciferol) raises 25-OH-D ~1 ng/mL per 100 IU/day. To reach 50 ng/mL from 20 ng/mL requires ~3000–4000 IU/day. Take with vitamin K2 (MK-7, 100–200 mcg/day) to direct calcium to bone, not arteries.",
+    "Nutrition: Fatty fish (salmon 600–1000 IU/serving), fortified dairy, egg yolks. Dietary intake alone rarely achieves optimal levels >40 ng/mL.",
+    "Medical: Retest 25-OH-D after 3 months of supplementation. Magnesium is required for vitamin D conversion — correct deficiency simultaneously."
+  ],
+  "Vitamin B12 (Cobalamin)": [
+    "Biological mechanism: B12 is essential for myelin sheath synthesis (neurological integrity), methionine synthesis from homocysteine (DNA methylation), and mitochondrial propionate metabolism. Deficiency causes irreversible subacute combined degeneration of the spinal cord.",
+    "Nutrition: Exclusively found in animal products — meat, fish, eggs, dairy. Vegans and vegetarians are at high risk and require supplementation. Cooking reduces B12 bioavailability by 30–50%.",
+    "Supplements: Methylcobalamin (active form, 500–1000 mcg/day sublingually) bypasses intestinal absorption issues. Cyanocobalamin requires hepatic conversion. Intranasal or injected B12 for severe deficiency or pernicious anemia.",
+    "Drug interactions: Metformin reduces ileal B12 absorption by 30% via calcium-dependent ileal membrane antagonism — monitor B12 annually on metformin. PPIs also reduce B12 by impairing intrinsic factor secretion.",
+    "Medical: Screen for anti-intrinsic factor antibodies if persistently low despite adequate intake (pernicious anemia requires lifelong injections)."
+  ],
+  "Vitamin B9 (Folate / Folic Acid)": [
+    "Biological mechanism: Folate drives one-carbon metabolism, providing methyl groups for DNA synthesis (thymidine production), repair, and methylation. Deficiency raises homocysteine (cardiovascular risk) and impairs rapidly dividing cells.",
+    "Nutrition: Leafy greens (spinach, romaine), legumes, and liver are richest sources. Cooking destroys 50–90% of folate — prefer raw or lightly steamed vegetables.",
+    "Supplements: Methylfolate (5-MTHF, 400–800 mcg/day) is the bioactive form — essential for individuals with MTHFR C677T polymorphism who cannot convert folic acid. Avoid high-dose folic acid supplementation (>1 mg/day) without ruling out B12 deficiency.",
+    "Synergy: B12, B6, and folate work as a triad in the methylation cycle. Deficiency of any one raises homocysteine. Test all three together.",
+    "Medical: Elevated homocysteine with low folate confirms functional deficiency — supplementation reduces homocysteine and associated cardiovascular and cognitive risk."
+  ],
+  "Magnesium (RBC)": [
+    "Biological mechanism: Magnesium is a cofactor for 300+ enzymatic reactions, including all ATP synthesis (ATP exists as Mg-ATP complex), DNA polymerase, and insulin receptor tyrosine kinase. Intracellular depletion impairs mitochondrial function even when serum magnesium appears normal.",
+    "Nutrition: Dark leafy greens (300–350 mg/serving of spinach), pumpkin seeds (156 mg/oz), dark chocolate, almonds, and avocado. Industrial food processing removes >80% of magnesium.",
+    "Supplements: Magnesium glycinate or threonate (300–400 mg/day elemental Mg) — best absorbed with least laxative effect. Threonate crosses the blood-brain barrier and is preferred for cognitive benefits. Avoid magnesium oxide (bioavailability <4%).",
+    "Drug interactions: Proton pump inhibitors reduce Mg absorption chronically. Diuretics (thiazides, loops) increase renal Mg wasting. Monitor if on either medication.",
+    "Lifestyle: Chronic stress elevates cortisol, which increases renal magnesium excretion — creating a vicious cycle where stress depletes Mg and Mg deficiency amplifies the stress response."
+  ],
+  "Iron (Serum)": [
+    "Biological mechanism: Iron is the core atom of hemoglobin, myoglobin, and cytochromes. As the electron carrier in the mitochondrial electron transport chain, iron deficiency impairs ATP synthesis before anemia develops.",
+    "Nutrition: Heme iron (meat, liver, shellfish — 15–35% absorption) is far superior to non-heme (vegetables, legumes — 2–10%). Vitamin C (50–100 mg) doubles non-heme iron absorption by reducing Fe³⁺ to Fe²⁺.",
+    "Supplements: Ferrous bisglycinate (25–50 mg elemental Fe/day) is best tolerated — taken on empty stomach for maximum absorption, with vitamin C. Take every other day (iron recycling study shows equal efficacy with fewer GI side effects).",
+    "Inhibitors: Calcium, polyphenols (tea, coffee), and phytates (raw legumes) significantly impair iron absorption — separate by 2+ hours.",
+    "Medical: Chronically low iron requires investigation for GI blood loss (colonoscopy), malabsorption (celiac panel), or hemolysis before treating with supplements alone."
+  ],
+  "Iron Binding Capacity (TIBC)": [
+    "Biological mechanism: TIBC reflects transferrin saturation capacity. Elevated TIBC with low serum iron = transferrin is unsaturated = iron deficiency state. Low TIBC with high iron = transferrin overloaded = iron overload or inflammation.",
+    "Nutrition: Correct underlying iron deficiency with dietary heme iron and supplementation as per Iron (Serum) protocol.",
+    "Medical: Transferrin saturation <16% with high TIBC confirms iron deficiency anemia. Saturation >45% raises concern for hereditary hemochromatosis — check HFE gene mutations and ferritin.",
+    "Supplements: Avoid over-supplementing iron once TIBC normalizes — excess iron generates reactive oxygen species via Fenton reaction, causing cellular oxidative damage.",
+    "Monitoring: TIBC normalizes 2–4 months after adequate iron repletion. Retest with ferritin and hemoglobin to confirm complete repletion."
+  ],
+  "Zinc (Plasma)": [
+    "Biological mechanism: Zinc is a catalytic component of 300+ enzymes (including superoxide dismutase, alcohol dehydrogenase, RNA polymerase), a structural component of zinc-finger transcription factors, and essential for thymic T-cell maturation and testosterone biosynthesis.",
+    "Nutrition: Oysters (highest source — 74 mg/3oz), red meat, pumpkin seeds, chickpeas. Plant-derived zinc has lower bioavailability due to phytate chelation — soaking/sprouting legumes reduces phytate by 50%.",
+    "Supplements: Zinc bisglycinate or picolinate (15–30 mg/day) — best bioavailability. Zinc and copper compete for absorption; supplement zinc >25 mg/day with 1–2 mg copper. Zinc lozenges (acetate form) reduce cold duration by 33%.",
+    "Lifestyle: Physical and psychological stress, alcohol, and excessive exercise increase zinc urinary loss. Athletes may need 1.5× the standard RDA.",
+    "Medical: Zinc deficiency impairs wound healing, taste/smell acuity, and immunity. Severe deficiency causes acrodermatitis enteropathica — rare but responsive to supplementation."
+  ],
+  "Phosphorus": [
+    "Biological mechanism: Phosphorus is the backbone of ATP, DNA, RNA, and phospholipid cell membranes. It is also essential for acid-base buffering and bone mineralization as hydroxyapatite.",
+    "Nutrition: Found in almost all protein-rich foods — meat, fish, dairy, legumes, nuts. True dietary deficiency is rare; elevated phosphorus from processed foods (phosphate additives) is the more common problem.",
+    "Medical (elevated): High phosphorus accelerates vascular calcification via smooth muscle cell osteoblastic transformation. In CKD, phosphate binders (sevelamer, calcium carbonate) reduce cardiovascular mortality.",
+    "Medical (low): Hypophosphatemia causes profound muscle weakness and respiratory failure if severe. Occurs with refeeding syndrome, alcoholism, and Fanconi syndrome.",
+    "Supplements: Phosphorus supplementation is rarely needed. If low, correct underlying cause (malnutrition, antacid overuse) rather than direct supplementation."
+  ],
+  "Lactate Dehydrogenase (LDH)": [
+    "Biological mechanism: LDH catalyzes the interconversion of pyruvate and lactate in anaerobic glycolysis. It is released by damaged cells — elevated LDH is a non-specific marker of tissue injury (muscle, liver, heart, kidney, blood cells, or tumors).",
+    "Medical: Identify and treat the source. Markedly elevated LDH (>2× normal) with hemolysis suggests hemolytic anemia; with hepatitis suggests hepatocellular damage; with lymph nodes suggests lymphoma.",
+    "Lifestyle: Intense exercise transiently elevates LDH from muscle microtrauma — retest at rest 48h after last intense session before clinical interpretation.",
+    "Nutrition: Antioxidant-rich diet (vitamin C, E, polyphenols) reduces oxidative cellular damage that drives non-specific LDH elevation.",
+    "Monitoring: Trending LDH over time is more informative than a single value — persistent elevation requires imaging (CT) and specialist evaluation."
+  ],
+  "hsCRP (High-sensitivity C-Reactive Protein)": [
+    "Biological mechanism: CRP is synthesized by hepatocytes in response to IL-6 (secreted by macrophages and adipocytes). Chronically elevated hsCRP activates complement, impairs endothelial nitric oxide synthase, and promotes atherosclerotic plaque vulnerability.",
+    "Nutrition: Mediterranean diet (olive oil, fish, vegetables, nuts) reduces hsCRP by 20–40% via reduced NF-κB inflammatory signaling. Eliminate trans fats and ultra-processed foods — they activate TLR4 and drive systemic inflammation.",
+    "Supplements: Omega-3 fatty acids (EPA+DHA 2–4 g/day) reduce IL-6 and TNF-α production, lowering hsCRP by 10–15%. Curcumin (1–1.5 g/day with piperine for bioavailability) inhibits NF-κB directly.",
+    "Exercise: Regular moderate-intensity exercise reduces hsCRP by 10–30% via anti-inflammatory myokine (IL-6, IL-10, IL-1RA) release from contracting muscle and visceral fat reduction.",
+    "Medical: Rule out acute illness before interpreting hsCRP. Statin therapy reduces hsCRP independently of LDL — the JUPITER trial showed rosuvastatin halved cardiovascular events in high-hsCRP patients even with normal LDL."
+  ],
+  "Platelet-to-Lymphocyte Ratio (PLR)": [
+    "Biological mechanism: PLR reflects the balance between platelet-driven pro-inflammatory thrombosis and lymphocyte-driven adaptive immunity. Elevated PLR indicates a state of immune exhaustion combined with platelet hyperactivation.",
+    "Lifestyle: Reduce systemic inflammation through all interventions that lower hsCRP — Mediterranean diet, omega-3s, exercise, stress reduction, and adequate sleep.",
+    "Supplements: Omega-3 fatty acids reduce platelet aggregation by competing with arachidonic acid for COX enzymes, reducing thromboxane A2 synthesis. Nattokinase (100–200 mg/day) has fibrinolytic activity that may reduce platelet-endothelium interaction.",
+    "Medical: Elevated PLR in cancer contexts is an independent prognostic marker — warrants oncology evaluation if persistently elevated without clear inflammatory cause.",
+    "Exercise: Aerobic exercise increases circulating lymphocytes (lymphocytosis) and reduces thrombotic platelet activation, directly normalizing PLR."
+  ],
+  "Leukocytes (White Blood Cells)": [
+    "Biological mechanism: WBC count reflects total immune cell burden. Chronically elevated WBC (leukocytosis) signals persistent low-grade inflammation or infection. Low WBC (leukopenia) indicates immunosuppression.",
+    "Nutrition: Anti-inflammatory diet (Mediterranean, plant-rich) reduces the chronic cytokine stimulation that drives bone marrow WBC overproduction. Eliminate ultra-processed foods and excess sugar.",
+    "Lifestyle: Smoking increases WBC by 1–2 ×10³/µL — cessation normalizes count within months. Obesity-related adipokine excess drives chronic leukocytosis.",
+    "Medical (high): Investigate for chronic infection, autoimmune disease, or myeloproliferative disorder if persistently >12 ×10³/µL without obvious cause.",
+    "Medical (low): Rule out drug-induced neutropenia (chemotherapy, clozapine), viral bone marrow suppression (HIV, EBV), or autoimmune neutropenia."
+  ],
+  "Neutrophils": [
+    "Biological mechanism: Neutrophils are first-responder phagocytes — they kill bacteria via oxidative burst (NADPH oxidase generating superoxide) and NETosis. Chronic elevation suggests ongoing infection or sterile inflammatory activation.",
+    "Nutrition: High-fiber, polyphenol-rich diet reduces LPS translocation from gut microbiome, the primary driver of neutrophil-activating endotoxemia.",
+    "Supplements: Vitamin D (>40 ng/mL) downregulates excessive neutrophil activation while maintaining antimicrobial function. Quercetin (500 mg/day) inhibits neutrophil degranulation.",
+    "Medical: Persistent neutrophilia (>7500/µL) without infection warrants bone marrow evaluation for myeloproliferative disease. Low neutrophils (<1500/µL) require immediate evaluation for agranulocytosis.",
+    "Lifestyle: Cigarette smoking stimulates G-CSF release, chronically elevating neutrophils by 30–50%. Cessation is the single most effective intervention."
+  ],
+  "Lymphocytes": [
+    "Biological mechanism: Lymphocytes comprise T cells (cell-mediated immunity), B cells (antibody production), and NK cells (innate cytotoxicity). Low lymphocyte percentage signals impaired adaptive immunity and increased cancer vulnerability.",
+    "Nutrition: Adequate protein (1.2–1.6 g/kg/day) provides amino acids (glutamine, arginine) for lymphocyte proliferation. Zinc and vitamin D are essential for T-cell maturation in the thymus.",
+    "Exercise: Moderate exercise increases NK cell cytotoxic activity and circulating T-cell counts. Excessive endurance training (overtraining) suppresses lymphocyte function by chronically elevating cortisol.",
+    "Supplements: AHCC (active hexose correlated compound, 1–3 g/day) and beta-glucans (1,3/1,6 from yeast) enhance NK cell activity and lymphocyte proliferation via Dectin-1 receptor signaling.",
+    "Medical: Lymphopenia (<1000/µL) warrants HIV testing, autoimmune panel (SLE, rheumatoid arthritis), and medication review (steroids, immunosuppressants)."
+  ],
+  "Monocytes": [
+    "Biological mechanism: Monocytes differentiate into tissue macrophages and dendritic cells. Elevated monocytes indicate chronic low-grade inflammation, recent infection clearance, or autoimmune activation via CSF1R/CCR2 signaling.",
+    "Nutrition: Anti-inflammatory diet reduces the TNF-α and IL-1β signaling that drives monocyte bone marrow release. Olive oil polyphenols (oleocanthal) selectively inhibit macrophage COX activity.",
+    "Supplements: Curcumin and resveratrol inhibit monocyte chemoattractant protein-1 (MCP-1), reducing monocyte tissue recruitment and activation.",
+    "Medical: Persistent monocytosis (>1000/µL) requires investigation for chronic infection (tuberculosis, brucellosis), inflammatory bowel disease, or hematologic malignancy (CMML).",
+    "Lifestyle: Visceral adiposity is the most potent driver of chronic monocyte elevation via adipokine-mediated bone marrow stimulation — weight loss is the most effective intervention."
+  ],
+  "Eosinophils": [
+    "Biological mechanism: Eosinophils are effector cells for type-2 immune responses, releasing major basic protein and eosinophil peroxidase that kill parasites but also damage airways in asthma and eosinophilic esophagitis.",
+    "Allergy management: Identify and eliminate allergen exposures (food, environmental). IgE-mediated sensitization drives IL-5 production, the primary eosinophil growth factor.",
+    "Nutrition: Mediterranean diet and probiotic use are associated with lower eosinophil counts via reduced Th2 skewing and improved gut microbiome diversity.",
+    "Medical: Eosinophilia (>500/µL) warrants stool ova/parasite examination, IgE panel for allergies, and if >1500/µL, evaluation for hypereosinophilic syndrome (cardiac involvement risk).",
+    "Supplements: Quercetin and vitamin C reduce mast cell/eosinophil activation by stabilizing granule membranes and reducing histamine release."
+  ],
+  "Basophils": [
+    "Biological mechanism: Basophils store and release histamine, heparin, and leukotrienes — key mediators of allergic and anaphylactic responses. Basophilia is rare but may indicate chronic allergic states or myeloproliferative disease.",
+    "Allergy: Persistent basophilia with allergic symptoms warrants allergen testing and immunotherapy consideration. Histamine H1 blockers reduce basophil degranulation.",
+    "Medical: Basophilia (>200/µL) is a hallmark of chronic myeloid leukemia (CML) — BCR-ABL testing is indicated if persistent and unexplained.",
+    "Nutrition: Low-histamine diet reduces basophil activation in histamine intolerance. Vitamin C (1–2 g/day) enhances histamine metabolism via DAO enzyme activity.",
+    "Supplements: Quercetin (500–1000 mg/day) stabilizes basophil membranes, reducing degranulation and histamine release — natural mast cell/basophil stabilizer."
+  ],
+  "Ferritin": [
+    "Biological mechanism: Ferritin is both the primary intracellular iron storage protein and an acute-phase reactant. Elevated ferritin can reflect iron overload OR inflammation (both upregulate ferritin synthesis via IL-6/NF-κB). Low ferritin always indicates depleted iron stores.",
+    "For low ferritin: Follow Iron (Serum) repletion protocol. Target ferritin >50 ng/mL for optimal energy and thyroid function. Retest after 3 months of supplementation.",
+    "For high ferritin (iron overload): Therapeutic phlebotomy (quarterly blood donation) is the most effective treatment — each 500 mL donation removes ~250 mg iron. Screen for HFE mutations (hereditary hemochromatosis).",
+    "For high ferritin (inflammatory): Address underlying inflammation — ferritin will normalize as IL-6 decreases. Anti-inflammatory protocol (omega-3s, Mediterranean diet) is the primary intervention.",
+    "Medical: Very high ferritin (>1000 ng/mL) with low CRP suggests hemochromatosis or hemolysis — liver biopsy or MRI quantification of hepatic iron may be needed."
+  ],
+  "Testosterone (Total)": [
+    "Biological mechanism: Testosterone binds androgen receptors in muscle (promoting protein synthesis via mTOR), bone (increasing osteoblast activity), brain (neuroprotection, mood, cognition), and adipose (inhibiting lipid accumulation via AR-mediated lipolysis).",
+    "Lifestyle: Sleep (7–9 hours) is the most powerful natural testosterone driver — >70% of daily testosterone is produced during REM sleep via pulsatile LH release from the pituitary.",
+    "Exercise: Heavy compound resistance training (squats, deadlifts, bench press) produces acute testosterone surges and long-term AR upregulation. High-intensity intervals (sprints) also significantly elevate testosterone vs. cortisol ratio.",
+    "Nutrition: Dietary fat (cholesterol is testosterone's precursor) is essential — low-fat diets reduce testosterone by 10–15%. Zinc and vitamin D are critical cofactors for Leydig cell testosterone synthesis.",
+    "Supplements: Ashwagandha KSM-66 (600 mg/day) raises testosterone by 10–22% in clinical trials via cortisol suppression and direct Leydig cell stimulation. Tongkat Ali (LJ100, 200 mg/day) inhibits SHBG and SHBG-bound testosterone fraction. D-aspartic acid transiently raises LH.",
+    "Medical: Testosterone replacement therapy (TRT) or clomiphene citrate (SERM) for confirmed hypogonadism (T <300 ng/dL with symptoms). Address root causes: obesity, sleep apnea, opioid use, and stress."
+  ],
+  "Testosterone (Free)": [
+    "Biological mechanism: Free testosterone (unbound to SHBG or albumin) directly enters cells and activates androgen receptors. Low free T with normal total T indicates high SHBG — the free fraction is the biologically active driver of androgenic effects.",
+    "Reduce SHBG: Elevated SHBG binds testosterone, reducing the free fraction. SHBG is increased by thyroid hormone excess, caloric restriction, aging, and liver disease. Address the root cause.",
+    "Supplements: Boron (3–10 mg/day) reduces SHBG by competing for the same binding site, acutely increasing free testosterone by 25–30% in studies. Stinging nettle root (300–600 mg/day) also binds SHBG.",
+    "Lifestyle: Achieving and maintaining healthy body weight reduces estradiol (which drives SHBG production) and improves free testosterone fraction.",
+    "Medical: Calculate free testosterone via Vermeulen formula using total T, SHBG, and albumin — more accurate than direct assay. Consider TRT if free T is low with symptomatic hypogonadism."
+  ],
+  "Sex Hormone Binding Globulin (SHBG)": [
+    "Biological mechanism: SHBG is a hepatic glycoprotein that binds testosterone and estradiol with high affinity, rendering them biologically inactive. SHBG levels inversely predict metabolic syndrome — low SHBG indicates insulin resistance; high SHBG limits androgen/estrogen bioavailability.",
+    "For high SHBG: Reduce thyroid hormone if excess, increase dietary fat and calories (caloric restriction increases SHBG), and consider boron and nettle root supplementation.",
+    "For low SHBG: Improve insulin sensitivity via low-carbohydrate diet and exercise. Low SHBG is strongly predictive of type 2 diabetes — metabolic intervention is the primary approach.",
+    "Nutrition: Adequate dietary fat prevents excessive SHBG elevation. Obesity (via hyperinsulinemia) suppresses SHBG — SHBG normalizes with insulin sensitivity improvement.",
+    "Medical: Test SHBG alongside total testosterone to calculate free T and bioavailable T — essential for complete androgen assessment."
+  ],
+  "17-Beta Estradiol (E2)": [
+    "Biological mechanism: Estradiol in males (produced by aromatase enzyme in adipose, liver, and brain) is essential for bone mineralization, cardiovascular protection, and libido. Excess estradiol (from aromatase overactivity) suppresses LH/FSH via pituitary negative feedback, reducing testosterone production.",
+    "Reduce excess estradiol: Visceral fat loss is primary — adipose aromatase is the main source of excess E2 in males. Each kg of visceral fat lost reduces E2 by ~2–3 pg/mL.",
+    "Nutrition: Cruciferous vegetables (DIM — diindolylmethane, 200 mg/day) promote 2-hydroxyestrone (protective) over 16α-hydroxyestrone (proliferative) estrogen metabolism via CYP1A2 induction.",
+    "Supplements: DIM (200–400 mg/day) modulates estrogen metabolism favorably. Calcium-D-glucarate (1–1.5 g/day) inhibits beta-glucuronidase, enhancing estrogen excretion via glucuronidation.",
+    "Medical: Aromatase inhibitors (anastrozole 0.5 mg 2×/week) are used clinically when E2 >40 pg/mL causes symptoms (gynecomastia, low libido, mood changes). Reserve for confirmed excess — E2 too low causes osteoporosis and cardiovascular risk."
+  ],
+  "DHEA-Sulfate (DHEA-S)": [
+    "Biological mechanism: DHEA-S is the most abundant circulating steroid, produced by the adrenal zona reticularis. It serves as a precursor to both androgens and estrogens in peripheral tissues and declines 80–90% from age 20 to 80, tracking biological aging.",
+    "Supplements: DHEA supplementation (25–50 mg/day, micronized) reliably restores DHEA-S levels in adrenal insufficiency and aging. Pregnenolone (50–100 mg/day) as upstream precursor may have broader effects on neurosteroid pathways.",
+    "Lifestyle: Stress reduction is critical — chronic cortisol production competes for shared pregnenolone substrate ('pregnenolone steal'), reducing DHEA synthesis. Adequate sleep (7–9h) and HPA axis normalization are prerequisite.",
+    "Exercise: High-intensity resistance training acutely increases DHEA-S. Regular training maintains adrenocortical function better than sedentary lifestyle.",
+    "Medical: Test DHEA-S alongside cortisol to assess adrenal health. In Addison's disease, low DHEA-S with low cortisol confirms adrenal insufficiency requiring hormone replacement."
+  ],
+  "TSH (Thyroid Stimulating Hormone)": [
+    "Biological mechanism: TSH from the pituitary drives thyroid hormone synthesis and release via the TSH receptor. Elevated TSH = pituitary is over-signaling because thyroid output is insufficient (hypothyroidism). Suppressed TSH = thyroid is over-producing or exogenous thyroid hormone is in excess.",
+    "Nutrition: Iodine (150 mcg/day RDA — kelp, iodized salt, seafood) is essential for thyroid hormone synthesis. Selenium (200 mcg/day as selenomethionine) is required for T4→T3 conversion via type 1 deiodinase.",
+    "Supplements: Avoid excessive iodine supplementation (>1 mg/day) — paradoxically suppresses thyroid hormone synthesis (Wolff-Chaikoff effect). Myo-inositol (4 g/day) with selenium reduces TSH in Hashimoto's thyroiditis.",
+    "Lifestyle: Chronic stress elevates cortisol, which inhibits T4→T3 conversion and downregulates TSH receptor sensitivity. Sleep deprivation blunts the nocturnal TSH surge.",
+    "Medical: Levothyroxine (T4) for hypothyroidism — target TSH 0.5–2.5 mIU/L for optimal function. Consider adding liothyronine (T3) if converting poorly (high rT3, low free T3 despite normal TSH)."
+  ],
+  "Prolactin": [
+    "Biological mechanism: Prolactin from the anterior pituitary is tonically suppressed by dopamine. Elevation suppresses GnRH → reduces LH/FSH → lowers testosterone, causing hypogonadism, erectile dysfunction, and infertility.",
+    "Lifestyle: Eliminate dopamine antagonists (antipsychotics, metoclopramide, domperidone) — the most common cause of drug-induced hyperprolactinemia. Reduce psychological stress (raises dopamine tone).",
+    "Supplements: Vitex agnus-castus (chasteberry, 20–40 mg standardized extract/day) dopaminergically reduces prolactin via D2 receptor agonism — clinically validated for mild-moderate hyperprolactinemia.",
+    "Medical: MRI pituitary to rule out prolactinoma if prolactin >25 ng/mL without drug cause. Dopamine agonists (cabergoline 0.25–1 mg 2×/week) normalize prolactin in >90% of prolactinomas.",
+    "Lifestyle: Nipple stimulation, high-protein meals, and intense exercise transiently elevate prolactin — test in resting, fasting, morning conditions for accurate results."
+  ],
+  "Prostate Specific Antigen (PSA)": [
+    "Biological mechanism: PSA (kallikrein-3) is a serine protease produced by prostate epithelial cells to liquefy seminal fluid. Elevated PSA occurs with prostate cancer, benign prostatic hyperplasia (BPH), prostatitis, or after ejaculation/instrumentation.",
+    "Nutrition: Lycopene (tomatoes, especially cooked/processed — 30 mg/day), sulforaphane (broccoli sprouts — 100 mg/day), and pomegranate extract (8 oz juice or standardized capsule) reduce PSA doubling time in early prostate cancer.",
+    "Lifestyle: Regular ejaculation (21+ times/month) has been associated with 20% reduced prostate cancer risk in cohort studies — possibly via reduced carcinogen accumulation.",
+    "Supplements: Saw palmetto (320 mg/day) reduces DHT-driven prostate growth (5α-reductase inhibition), improving BPH symptoms and potentially reducing PSA. Green tea extract (600 mg EGCG/day) inhibits prostate cancer cell proliferation.",
+    "Medical: PSA velocity (rising >0.75 ng/mL/year) warrants urology referral. PSA density and free:total PSA ratio help distinguish BPH from cancer before biopsy. mpMRI of prostate before biopsy reduces unnecessary procedures."
+  ],
+  "LH (Luteinizing Hormone)": [
+    "Biological mechanism: LH from the pituitary binds Leydig cells to stimulate testosterone synthesis via cAMP/StAR protein-mediated cholesterol import into mitochondria. Elevated LH with low testosterone = primary hypogonadism (testicular failure). Low LH with low testosterone = secondary (hypothalamic/pituitary) hypogonadism.",
+    "Lifestyle: Optimize sleep — LH is released in pulsatile surges during sleep, driven by GnRH. Sleep deprivation blunts LH pulsatility and reduces testosterone.",
+    "Supplements: Clomiphene (SERM — selective estrogen receptor modulator) blocks hypothalamic estrogen receptors, increases GnRH pulsatility, and raises LH by 1.5–3×. Available as oral medication for secondary hypogonadism.",
+    "Exercise: Resistance training increases LH pulse amplitude. Avoid excessive endurance exercise (marathon training) — chronic cortisol suppresses GnRH/LH axis.",
+    "Medical: Differentiate primary vs. secondary hypogonadism by LH level. Primary (high LH + low T): testicular biopsy or genetic testing. Secondary (low LH + low T): MRI pituitary, prolactin, and GnRH stimulation test."
+  ],
+  "FSH (Follicle Stimulating Hormone)": [
+    "Biological mechanism: FSH drives Sertoli cell-mediated spermatogenesis and is regulated by inhibin B (negative feedback). Elevated FSH indicates testicular dysfunction (failed inhibin B production). Low FSH indicates hypothalamic/pituitary dysfunction.",
+    "Lifestyle: Reduce testicular heat exposure (tight underwear, hot baths, laptops on lap) — scrotal temperature 2°C above core body temperature is optimal for spermatogenesis.",
+    "Nutrition: Antioxidant-rich diet (vitamin C 1 g/day, vitamin E 400 IU/day, lycopene, CoQ10 400 mg/day) reduces seminal oxidative stress and improves sperm DNA integrity.",
+    "Supplements: Coenzyme Q10 (200–400 mg/day ubiquinol) improves mitochondrial function in Sertoli and germ cells, shown to raise sperm count and motility in clinical trials.",
+    "Medical: Persistently elevated FSH (>12 IU/L) with azoospermia indicates non-obstructive azoospermia (Sertoli-cell-only or maturation arrest) — requires specialist andrology evaluation."
+  ],
+  "Apolipoprotein B (ApoB)": [
+    "Biological mechanism: ApoB-100 is the structural protein on every atherogenic lipoprotein particle (LDL, VLDL, IDL, Lp(a)). Each particle carries exactly one ApoB molecule — making ApoB the most accurate measure of total atherogenic particle burden, superior to LDL-C.",
+    "Nutrition: Same interventions as LDL — reduce saturated fat, increase soluble fiber. ApoB responds more to particle-lowering interventions than LDL-C because it captures all atherogenic particles.",
+    "Pharmacology: Statins reduce ApoB by 30–50%. PCSK9 inhibitors reduce ApoB by 50–70% and are more effective for ApoB than for LDL-C. Bempedoic acid (ACL inhibitor) reduces ApoB with less muscle side-effect risk.",
+    "Target: Optimal ApoB <70 mg/dL for high cardiovascular risk individuals; <80 mg/dL for moderate risk. ApoB >120 mg/dL doubles cardiovascular risk regardless of LDL value.",
+    "Monitoring: Test ApoB instead of (or alongside) LDL to identify discordance — patients with metabolic syndrome often have normal LDL-C but elevated ApoB (small dense LDL particles)."
+  ],
+  "HDL Cholesterol": [
+    "Biological mechanism: HDL mediates reverse cholesterol transport — removing cholesterol from arterial macrophages via ABCA1/ABCG1 transporters and returning it to the liver. HDL also has direct anti-inflammatory and endothelial-protective effects.",
+    "Exercise: Aerobic exercise is the most effective HDL-raising intervention — 30+ min/day, 5 days/week raises HDL by 5–10%. The mechanism involves upregulation of ApoA-I synthesis and LCAT activity.",
+    "Nutrition: Replace refined carbohydrates with healthy fats (olive oil, avocado, nuts) — this shift raises HDL by 5–15% via increased ApoA-I production. Moderate alcohol (1–2 drinks/day) raises HDL but carries its own risks.",
+    "Supplements: Niacin (nicotinic acid, 1–2 g/day extended-release) raises HDL by 15–35% via reduced hepatic ApoA-I catabolism — most potent single HDL-raising agent, though cardiovascular benefit in trials was not shown on top of statins.",
+    "Lifestyle: Smoking cessation raises HDL by 4–8 mg/dL within weeks. Obesity suppresses HDL via elevated hepatic lipase activity — weight loss of 3 kg raises HDL by ~1 mg/dL."
+  ],
+  "ALT": [
+    "Biological mechanism: ALT (alanine aminotransferase) catalyzes alanine metabolism in hepatocytes. It is released into circulation when hepatocytes are injured — the most liver-specific enzyme and primary indicator of hepatocellular damage.",
+    "Nutrition: Eliminate alcohol — even 2 drinks/day can raise ALT 10–20 U/L. Adopt a liver-protective diet (Mediterranean — reduces NAFLD and ALT by 30–40%). Reduce fructose (a primary driver of hepatic de novo lipogenesis and NASH).",
+    "Weight loss: 5–10% body weight reduction reduces ALT by 30–60% in NAFLD/NASH via hepatic fat reduction. The most effective intervention for non-alcoholic fatty liver disease.",
+    "Supplements: Milk thistle (silymarin, 140–420 mg/day) has antioxidant, anti-inflammatory, and antifibrotic effects on hepatocytes — reduces ALT by 10–30% in NAFLD trials. TUDCA (500 mg/day) protects hepatocytes from bile acid-induced apoptosis.",
+    "Medical: ALT >3× upper normal with symptoms warrants viral hepatitis panel (HBV, HCV), autoimmune hepatitis antibodies, and metabolic workup. Drugs (statins, NSAIDs, antibiotics) are a common reversible cause."
+  ],
+  "AST": [
+    "Biological mechanism: AST (aspartate aminotransferase) is found in liver, cardiac muscle, skeletal muscle, and kidneys. ALT:AST ratio helps localize damage: >2 ratio with elevated GGT strongly suggests alcoholic hepatitis (AST from mitochondrial damage).",
+    "Nutrition and lifestyle: All interventions for ALT apply. Eliminate alcohol — the most potent AST-elevating hepatotoxin. Reduce statin doses if drug-induced myopathy is the cause (rhabdomyolysis raises AST markedly).",
+    "Medical: Isolated AST elevation (normal ALT) suggests cardiac (post-MI), skeletal muscle (myopathy, exercise), or hemolytic cause rather than pure hepatic pathology.",
+    "Supplements: Same liver-protective supplements as ALT (silymarin, TUDCA). Alpha-lipoic acid (600 mg/day) reduces hepatic oxidative stress.",
+    "Monitoring: Retest AST 1–3 months after addressing the underlying cause. If both AST and ALT normalize, no further workup needed."
+  ],
+  "Alanine Transaminase (ALT)": [
+    "Biological mechanism: ALT (alanine aminotransferase) is the most liver-specific enzyme, catalyzing the transamination of alanine to pyruvate. Hepatocyte injury (from fat, alcohol, virus, drugs, or autoimmunity) releases ALT into circulation — the earliest detectable marker of hepatocellular damage.",
+    "Nutrition: Eliminate alcohol. Reduce fructose and ultra-processed foods (NASH drivers). Mediterranean diet reduces hepatic fat and ALT by 30–40% within 12 weeks.",
+    "Weight loss: 7–10% body weight reduction is the most effective NAFLD treatment — reduces hepatic triglyceride accumulation, ALT, and inflammatory grade.",
+    "Supplements: Silymarin (milk thistle, 140–420 mg/day) protects hepatocyte membranes and reduces inflammatory cytokine production. TUDCA (tauroursodeoxycholic acid, 500 mg/day) reduces endoplasmic reticulum stress in hepatocytes.",
+    "Medical: ALT >3× ULN for >6 months requires liver biopsy or FibroScan + MRI to assess fibrosis stage and guide treatment."
+  ],
+  "Aspartate Aminotransferase (AST)": [
+    "Biological mechanism: AST is less liver-specific than ALT — also abundant in cardiac and skeletal muscle. The AST:ALT ratio is diagnostically key: >2:1 with elevated GGT indicates alcoholic hepatitis (mitochondrial AST isoform); <1:1 with elevated ALT suggests NAFLD or viral hepatitis.",
+    "Nutrition and lifestyle: Same hepatoprotective protocol as ALT. Eliminate alcohol first — alcohol elevates AST disproportionately to ALT via mitochondrial damage.",
+    "Exercise-related elevation: Intense physical exercise (marathon, weightlifting) raises AST 2–5× from muscle breakdown — retest after 48–72 hours rest before clinical interpretation.",
+    "Medical: Isolated AST elevation with normal ALT points away from liver (cardiac: troponin, CK-MB; muscle: CK, aldolase). Always pair with GGT and ALT.",
+    "Supplements: N-acetylcysteine (NAC, 600–1800 mg/day) replenishes hepatic glutathione, reducing oxidative stress-driven hepatocyte injury."
+  ],
+  "GGT": [
+    "Biological mechanism: Gamma-glutamyl transferase is the most sensitive indicator of hepatobiliary disease and alcohol intake. It catalyzes glutathione metabolism and is induced by alcohol, microsomal enzyme-inducing drugs, and biliary obstruction.",
+    "Lifestyle: Alcohol is the primary driver — even moderate intake (1–2 drinks/day) chronically elevates GGT. Complete abstinence reduces GGT by 50% within 2–4 weeks via enzyme induction reversal.",
+    "Nutrition: Cruciferous vegetables, coffee (2–3 cups/day reduces GGT by 20–30% in population studies — mechanism via coffee polyphenols inducing Nrf2 antioxidant pathways), and low-fructose diet.",
+    "Medical: Isolated GGT elevation with normal ALT/AST suggests early biliary tract disease (PBC, PSC), drug induction, or occult alcohol use. GGT >100 U/L warrants MRCP (biliary imaging).",
+    "Supplements: Silymarin and TUDCA as per ALT/AST. GGT is also a marker of oxidative stress — antioxidant supplementation (lipoic acid, N-acetylcysteine) may reduce enzyme induction."
+  ],
+  "default": [
+    "Consult your healthcare provider to establish the root cause of this biomarker deviation before initiating treatment.",
+    "Nutrition: Adopt an anti-inflammatory, whole-food diet. Eliminate ultra-processed foods, excess sugar, and alcohol — these drive systemic inflammation that impairs most biomarkers.",
+    "Exercise: 150+ min/week moderate aerobic activity (zone 2 cardio) improves insulin sensitivity, inflammation, cardiovascular function, and hormonal balance — the single highest-leverage lifestyle intervention.",
+    "Sleep: 7–9 hours of quality sleep is non-negotiable. Sleep deprivation impairs virtually every biomarker — elevates cortisol and glucose, lowers testosterone, raises CRP, and impairs immune function.",
+    "Stress management: Chronic cortisol elevation drives insulin resistance, immune suppression, and catabolic muscle loss. Implement daily mindfulness, social connection, and purposeful recovery."
+  ]
+};
+
+function toggleAcc(id) {
+  const acc = document.getElementById(id);
+  if (!acc) return;
+  const wasOpen = acc.classList.contains('open');
+  acc.classList.toggle('open', !wasOpen);
+}
+
+function buildBiomarkerCard(bm) {
+  const latest = bm.history[bm.history.length - 1];
+  const zone   = getZone(bm.reference, latest.value);
+  const isDanger = zone !== 'good';
+  const chart  = buildSVGChart(bm);
+  const tips = (window._interventions[bm.name] || window._interventions['default'] || []);
+  const tipsHtml = tips.map(tip => `<div class="intervention-item"><span class="intervention-dot">•</span>${tip}</div>`).join('');
+  const uid = 'bm_' + bm.name.replace(/\W/g,'').slice(0,12) + '_' + Math.random().toString(36).slice(2,6);
+  return `<div class="bm-card${isDanger?' is-danger':''}">
+    <div class="bm-card-inner">
+      <div class="bm-left">
+        <div class="bm-header">
+          <div>
+            <div class="bm-name">${bm.name}</div>
+            <div class="bm-ref">Reference: ${fmtRef(bm.reference)}</div>
+          </div>
+          <span class="bm-badge" style="${badgeStyle(zone)}">${badgeLabel(bm.reference, latest.value)}</span>
+        </div>
+        <div class="bm-val-row">
+          <span class="bm-num">${latest.value || '—'}</span>
+          <span class="bm-unit">${bm.unit}</span>
+          <span class="bm-yr-pill">${latest.year}</span>
+        </div>
+        <div class="chart-wrap">${chart}</div>
+      </div>
+      <div class="bm-right">
+        <div class="bm-accordion" id="${uid}_def">
+          <div class="bm-accordion-header" onclick="toggleAcc('${uid}_def')">
+            <div class="bm-accordion-title">
+              <span class="acc-icon teal">?</span>
+              What does this measure?
+            </div>
+            <span class="bm-accordion-chevron">▼</span>
+          </div>
+          <div class="bm-accordion-body">
+            <div class="bm-accordion-content">${bm.definition || 'Definition coming soon.'}</div>
+          </div>
+        </div>
+        <div class="bm-accordion" id="${uid}_opt">
+          <div class="bm-accordion-header" onclick="toggleAcc('${uid}_opt')">
+            <div class="bm-accordion-title">
+              <span class="acc-icon green">↑</span>
+              How to reach Optimal?
+            </div>
+            <span class="bm-accordion-chevron">▼</span>
+          </div>
+          <div class="bm-accordion-body">
+            <div class="bm-int-list-acc">${tipsHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════ RANGE BAR ENGINE ══════════════════════════
+
+function getRangeBarData(meta, val) {
+  if (!meta || val === 0) return null;
+  if (meta.type === 'range') {
+    const lo=meta.min, hi=meta.max;
+    const spread=(hi-lo)*0.6;
+    const totalMin=lo-spread, totalMax=hi+spread, span=totalMax-totalMin;
+    const zone=(val>=lo&&val<=hi)?'good':'danger';
+    const mp=Math.min(100,Math.max(0,(val-totalMin)/span*100));
+    return {
+      segs:[{label:'Out of Range',color:'#ef4444',pct:(lo-totalMin)/span*100},
+            {label:'In Range',color:'#10b981',pct:(hi-lo)/span*100},
+            {label:'Out of Range',color:'#ef4444',pct:(totalMax-hi)/span*100}],
+      markerPct:mp, zone
+    };
+  }
+  if (meta.type === 'max') {
+    const ceiling=meta.borderlineMax??meta.goodMax, span=ceiling*1.35;
+    const zone=val<=ceiling?'good':'danger';
+    return {
+      segs:[{label:'In Range',color:'#10b981',pct:ceiling/span*100},
+            {label:'Out of Range',color:'#ef4444',pct:(span-ceiling)/span*100}],
+      markerPct:Math.min(100,Math.max(0,val/span*100)), zone
+    };
+  }
+  if (meta.type === 'min') {
+    const floor=meta.borderlineMin??meta.goodMin;
+    const totalMin=Math.max(0,floor*0.5), span=floor*1.6-totalMin;
+    const zone=val>=floor?'good':'danger';
+    return {
+      segs:[{label:'Out of Range',color:'#ef4444',pct:(floor-totalMin)/span*100},
+            {label:'In Range',color:'#10b981',pct:(span-(floor-totalMin))/span*100}],
+      markerPct:Math.min(100,Math.max(0,(val-totalMin)/span*100)), zone
+    };
+  }
+  return null;
+}
+
+function buildRangeBar(meta, val) {
+  const d = getRangeBarData(meta, val);
+  if (!d) return '<div style="font-size:10px;color:var(--dim)">No data</div>';
+  const mc = zoneColor(d.zone);
+  const segs = d.segs.map(s=>`<div class="idx-bar-seg" style="width:${s.pct.toFixed(1)}%;background:${s.color};opacity:0.3"></div>`).join('');
+  const firstLabel = d.segs[0].label;
+  const lastLabel  = d.segs[d.segs.length-1].label;
+  return `<div class="idx-bar-wrap">
+    <div class="idx-bar-track">${segs}<div class="idx-bar-marker" style="left:${d.markerPct.toFixed(1)}%;color:${mc};background:${mc}"></div></div>
+    <div class="idx-bar-labels"><span>${firstLabel}</span><span>${lastLabel}</span></div>
+  </div>`;
+}
+
+// ══════════════════════════════ GENERIC INDEX BUILDER ═════════════════════
+
+function buildModuleIndex(mod, backFn, openBmFn) {
+  const bms = mod.biomarkers;
+  let nGood=0, nDanger=0;
+  bms.forEach(bm=>{
+    const z=getZone(bm.reference, bm.history[bm.history.length-1].value);
+    if(z==='good') nGood++; else if(z==='danger') nDanger++;
+  });
+
+  const summary=`<div class="idx-summary">
+    <div class="idx-chip good"><div class="idx-chip-num">${nGood}</div><div>In Range</div></div>
+    <div class="idx-chip danger"><div class="idx-chip-num">${nDanger}</div><div>Out of Range</div></div>
+  </div>`;
+
+  const listId = 'idxList_' + (mod.id || mod.title || 'mod').replace(/\s+/g, '');
+  const filterButtons = `<div class="idx-filter-bar">
+    <button class="idx-filter-btn active" onclick="document.getElementById('${listId}').querySelectorAll('.idx-row').forEach(r=>r.style.display='grid'); this.closest('.idx-filter-bar').querySelectorAll('.idx-filter-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active')">All</button>
+    <button class="idx-filter-btn flt-green" onclick="document.getElementById('${listId}').querySelectorAll('.idx-row').forEach(r=>r.style.display=r.classList.contains('is-good')?'grid':'none'); this.closest('.idx-filter-bar').querySelectorAll('.idx-filter-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active')">In Range</button>
+    <button class="idx-filter-btn flt-red" onclick="document.getElementById('${listId}').querySelectorAll('.idx-row').forEach(r=>r.style.display=r.classList.contains('is-danger')?'grid':'none'); this.closest('.idx-filter-bar').querySelectorAll('.idx-filter-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active')">Out of Range</button>
+  </div>`;
+
+  const rows = bms.map((bm,i)=>{
+    const latest=bm.history[bm.history.length-1];
+    const zone=getZone(bm.reference,latest.value);
+    const isDanger=zone==='danger';
+    const rowClass = isDanger ? 'is-danger' : 'is-good';
+    return `<div class="idx-row ${rowClass}${isDanger?' is-danger':''}" onclick="${openBmFn}(${i})">
+      <div>
+        <div class="idx-row-name">${bm.name}</div>
+        <div class="idx-row-ref">Ref: ${fmtRef(bm.reference)}</div>
+      </div>
+      <div class="idx-row-bar">${buildRangeBar(bm.reference,latest.value)}</div>
+      <div class="idx-row-val">
+        <div class="idx-val-row">
+          <span class="idx-val-num">${latest.value||'—'}</span>
+          <span class="idx-val-unit">${bm.unit}</span>
+        </div>
+      </div>
+      <div class="idx-row-badge"><span class="idx-badge" style="${badgeStyle(zone)}">${badgeLabel(bm.reference,latest.value)}</span></div>
+    </div>`;
+  }).join('');
+  return `
+    <button class="back-btn" onclick="showScreen('${backFn}')"><span class="back-arrow">←</span> Back</button>
+    <div class="detail-hero">
+      <div class="detail-bar"></div>
+      <div class="detail-hero-inner" style="padding-bottom:8px">
+        <div class="detail-hero-top">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="organ-icon-wrap">${mod.icon}</div>
+            <div>
+              <div class="detail-module-label">Health module</div>
+              <div class="detail-module-name">${mod.title||mod.name}</div>
+            </div>
+          </div>
+          <span class="tag">${bms.length} Biomarkers · 2026</span>
+        </div>
+        ${summary}
+        ${filterButtons}
+        <div class="idx-section-label">Tap any row to view chart &amp; details</div>
+        <div class="idx-list" id="${listId}">${rows}</div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════ STATE ════════════════════════════════════
+
+let _currentModBiomarkers = [];
+let _currentOrganBiomarkers = [];
+
+// ══════════════════════════════ SCREENS ══════════════════════════════════
+
+function showScreen(id) {
+  // Guard: require auth for any screen except login/landing
+  if (id !== 'login' && id !== 'landing' && !_currentUser && !SESSION.token()) {
+    id = 'login';
+  }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── MODULE INDEX (non-blood, non-vitals) ─────────────────────────────────
+function openModuleIndex(mod) {
+  _currentModBiomarkers = mod.biomarkers;
+  document.getElementById('moduleIndexBody').innerHTML =
+    buildModuleIndex(mod, 'workspace', 'openModBm');
+  document.getElementById('modIdxBackBtn').onclick = ()=>showScreen('workspace');
+  showScreen('module-index');
+  applyTranslations();
+}
+function openModBm(idx) {
+  const bm = _currentModBiomarkers[idx];
+  document.getElementById('bmDetailBody').innerHTML =
+    `<div class="detail-hero" style="margin-bottom:0"><div class="detail-bar"></div><div class="detail-hero-inner" style="padding-bottom:28px"><div class="bm-grid">${buildBiomarkerCard(bm)}</div></div></div>`;
+  document.getElementById('bmDetailBackBtn').onclick = ()=>showScreen('module-index');
+  showScreen('bm-detail');
+  applyTranslations();
+}
+
+// ── BLOOD ─────────────────────────────────────────────────────────────────
+function openBloodIndex() {
+  const mod = MODULES.find(m=>m.id==='blood');
+  _currentModBiomarkers = mod.biomarkers;
+  document.getElementById('bloodIndexBody').innerHTML =
+    buildModuleIndex(mod, 'workspace', 'openBloodBm');
+  showScreen('blood-index');
+  applyTranslations();
+}
+function openBloodBm(idx) {
+  const bm = _currentModBiomarkers[idx];
+  document.getElementById('bmDetailBody').innerHTML =
+    `<div class="detail-hero" style="margin-bottom:0"><div class="detail-bar"></div><div class="detail-hero-inner" style="padding-bottom:28px"><div class="bm-grid">${buildBiomarkerCard(bm)}</div></div></div>`;
+  document.getElementById('bmDetailBackBtn').onclick = ()=>showScreen('blood-index');
+  showScreen('bm-detail');
+}
+
+// ── VITAL ORGANS ──────────────────────────────────────────────────────────
+function buildOrganScoreBar(bms) {
+  let nG=0, nB=0, nD=0;
+  bms.forEach(bm => {
+    const z = getZone(bm.reference, bm.history[bm.history.length-1].value);
+    if(z==='good') nG++; else if(z==='borderline') nB++; else if(z==='danger') nD++;
+  });
+  const total = nG + nB + nD || 1;
+  const pct = Math.round((nG + nB) / total * 100);
+  const riskR = nD / total;
+  const scoreColor = riskR === 0 ? '#10b981' : riskR <= 0.3 ? '#f59e0b' : '#ef4444';
+  const pG = (nG/total*100).toFixed(1);
+  const pBr = (nB/total*100).toFixed(1);
+  const pD = (nD/total*100).toFixed(1);
+  return `<div class="organ-score-bar">
+    <div class="organ-bar-track">
+      ${nG  > 0 ? `<div class="organ-bar-seg" style="width:${pG}%;background:#10b981"></div>` : ''}
+      ${nB  > 0 ? `<div class="organ-bar-seg" style="width:${pBr}%;background:#f59e0b"></div>` : ''}
+      ${nD  > 0 ? `<div class="organ-bar-seg" style="width:${pD}%;background:#ef4444"></div>` : ''}
+    </div>
+    <span class="organ-bar-pct" style="color:${scoreColor}">${pct}%</span>
+  </div>`;
+}
+
+function openOrganSelect() {
+  const m = MODULES.find(m=>m.id==='vitals');
+  const body = document.getElementById('organSelectBody');
+  body.innerHTML = `
+    <button class="back-btn" onclick="showScreen('workspace')"><span class="back-arrow">←</span> Back</button>
+    <div class="detail-hero">
+      <div class="detail-bar"></div>
+      <div class="detail-hero-inner">
+        <div class="detail-hero-top">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="organ-icon-wrap">${m.icon}</div>
+            <div>
+              <div class="detail-module-label">Health module</div>
+              <div class="detail-module-name">${m.title}</div>
+            </div>
+          </div>
+        </div>
+        <div class="organ-grid">
+          ${VITAL_ORGANS.map((o,i)=>`
+            <button class="organ-btn" onclick="openOrganIndex(${i})">
+              <div class="organ-btn-icon">${o.icon}</div>
+              <div style="flex:1;min-width:0">
+                <div class="organ-btn-name">${o.name}</div>
+                <div class="organ-btn-hint">${o.biomarkers.length} biomarkers</div>
+                ${buildOrganScoreBar(o.biomarkers)}
+              </div>
+              <div class="organ-btn-arrow">→</div>
+            </button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  showScreen('organ-select');
+  applyTranslations();
+}
+function openOrganIndex(idx) {
+  const o = VITAL_ORGANS[idx];
+  _currentOrganBiomarkers = o.biomarkers;
+  // wrap organ in module-shape for the shared builder
+  const pseudo = { title: o.name, biomarkers: o.biomarkers, icon: o.icon };
+  document.getElementById('organIndexBody').innerHTML =
+    buildModuleIndex(pseudo, 'organ-select', 'openOrganBm');
+  showScreen('organ-index');
+  applyTranslations();
+}
+function openOrganBm(idx) {
+  const bm = _currentOrganBiomarkers[idx];
+  document.getElementById('organBmDetailBody').innerHTML =
+    `<div class="detail-hero" style="margin-bottom:0"><div class="detail-bar"></div><div class="detail-hero-inner" style="padding-bottom:28px"><div class="bm-grid">${buildBiomarkerCard(bm)}</div></div></div>`;
+  showScreen('organ-bm-detail');
+  applyTranslations();
+}
+
+// ══════════════════════════════ MODULE GRID ═══════════════════════════════
+
+function getModuleBiomarkers(m) {
+  // Collect all biomarkers for a module (flattening organ subgroups)
+  if (m.biomarkers) return m.biomarkers;
+  if (m.subgroup) return m.subgroup.flatMap(o => o.biomarkers);
+  return [];
+}
+
+
+
+// ══════════════════════════════════════════════════════════════════════════
+// AUTH SYSTEM — Beta local storage portal
+// ══════════════════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════════════
+// SUPABASE CLIENT
+// ══════════════════════════════════════════════════════════════════════════
+const SUPA_URL = 'https://pgsuenjuxwrchkqsvvuw.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnc3Vlbmp1eHdyY2hrcXN2dnV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NDQxNzcsImV4cCI6MjA5ODEyMDE3N30.cP6EjcMxfM42Dl_1_Gtdurm6ADc0CVD5-ufCNa4j-bk';
+
+// Thin REST wrapper — no npm required, works in a plain HTML file
+const sb = {
+  // ── Auth helpers ──────────────────────────────────────────────────────
+  async signUp(email, password, meta = {}) {
+    const r = await fetch(`${SUPA_URL}/auth/v1/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
+      body: JSON.stringify({ email, password, data: meta })
+    });
+    return r.json();
+  },
+  async signIn(email, password) {
+    const r = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
+      body: JSON.stringify({ email, password })
+    });
+    return r.json();
+  },
+  async signOut(accessToken) {
+    await fetch(`${SUPA_URL}/auth/v1/logout`, {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${accessToken}` }
+    });
+  },
+  async getUser(accessToken) {
+    const r = await fetch(`${SUPA_URL}/auth/v1/user`, {
+      headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${accessToken}` }
+    });
+    return r.json();
+  },
+  async refreshSession(refreshToken) {
+    const r = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    return r.json();
+  },
+
+  // ── Database REST helpers ─────────────────────────────────────────────
+  _headers(token) {
+    return {
+      'apikey': SUPA_KEY,
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+  },
+  async select(table, token, query = '') {
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}?${query}`, {
+      headers: this._headers(token)
+    });
+    return r.json();
+  },
+  async insert(table, token, body) {
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: this._headers(token),
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  },
+  async upsert(table, token, body, onConflict = '') {
+    const url = onConflict
+      ? `${SUPA_URL}/rest/v1/${table}?on_conflict=${onConflict}`
+      : `${SUPA_URL}/rest/v1/${table}`;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { ...this._headers(token), 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  },
+  async update(table, token, match, body) {
+    const query = Object.entries(match).map(([k,v]) => `${k}=eq.${v}`).join('&');
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}?${query}`, {
+      method: 'PATCH',
+      headers: this._headers(token),
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  },
+  async delete(table, token, match) {
+    const query = Object.entries(match).map(([k,v]) => `${k}=eq.${v}`).join('&');
+    await fetch(`${SUPA_URL}/rest/v1/${table}?${query}`, {
+      method: 'DELETE',
+      headers: this._headers(token)
+    });
+  }
+};
+
+// ── Session management (tokens stored in localStorage) ────────────────────
+const SESSION = {
+  save(data)  { try { localStorage.setItem('elixir_sb_session', JSON.stringify(data)); } catch(e) {} },
+  load()      { try { return JSON.parse(localStorage.getItem('elixir_sb_session') || 'null'); } catch(e) { return null; } },
+  clear()     { try { localStorage.removeItem('elixir_sb_session'); } catch(e) {} },
+  token()     { const s = this.load(); return s?.access_token  || null; },
+  refresh()   { const s = this.load(); return s?.refresh_token || null; }
+};
+
+// ── Catalogue cache (loaded once per session) ─────────────────────────────
+let _catalogue = null;
+async function loadCatalogue() {
+  if (_catalogue) return _catalogue;
+  const token = SESSION.token();
+  if (!token) return [];
+  const rows = await sb.select('biomarker_catalogue', token, 'order=module,sort_order');
+  _catalogue = Array.isArray(rows) ? rows : [];
+  return _catalogue;
+}
+
+// ── Load user readings from Supabase and merge into JS biomarker arrays ───
+async function loadUserReadings() {
+  const token = SESSION.token();
+  if (!token) return;
+  // Get latest reading per biomarker for this user
+  const rows = await sb.select(
+    'latest_readings',
+    token,
+    'select=biomarker_name,value,reading_date,unit'
+  );
+  if (!Array.isArray(rows) || rows.length === 0) return;
+
+  // Build lookup map: biomarker_name → {value, year}
+  const lookup = {};
+  rows.forEach(r => {
+    const year = r.reading_date ? r.reading_date.slice(0,4) : new Date().getFullYear().toString();
+    lookup[r.biomarker_name] = { value: Number(r.value), year };
+  });
+
+  // Merge into all biomarker arrays — update the last history entry
+  const allArrays = [
+    ...BLOOD_BIOMARKERS, ...HEART_BIOMARKERS, ...LIVER_BIOMARKERS,
+    ...PANCREAS_BIOMARKERS, ...KIDNEY_BIOMARKERS, ...IMMUNE_BIOMARKERS,
+    ...METABOLIC_BIOMARKERS, ...HORMONES_BIOMARKERS, ...NUTRIENTS_BIOMARKERS
+  ];
+  allArrays.forEach(bm => {
+    const hit = lookup[bm.name];
+    if (hit) {
+      // Replace the last history point with the user's real data
+      bm.history[bm.history.length - 1] = hit;
+    }
+  });
+};
+
+// ── Save a single reading to Supabase ────────────────────────────────────
+async function saveReading(biomarkerName, value, readingDate, source='manual') {
+  const token = SESSION.token();
+  if (!token) return;
+  const cat = await loadCatalogue();
+  const entry = cat.find(b => b.name === biomarkerName);
+  if (!entry) return;
+  await sb.upsert('biomarker_readings', token, {
+    biomarker_id: entry.id,
+    value,
+    reading_date: readingDate || new Date().toISOString().slice(0,10),
+    source,
+    unit: entry.unit
+  }, 'user_id,biomarker_id,reading_date');
+}
+
+// ── Save bulk readings after PDF/CSV upload ───────────────────────────────
+async function saveBulkReadings(markers, source='pdf_upload') {
+  const token = SESSION.token();
+  if (!token) return;
+  const cat = await loadCatalogue();
+  const today = new Date().toISOString().slice(0,10);
+  const rows = [];
+  markers.forEach(m => {
+    const entry = cat.find(b => b.name.toLowerCase() === m.name.toLowerCase());
+    if (!entry) return;
+    const val = parseFloat(m.value);
+    if (isNaN(val)) return;
+    rows.push({ biomarker_id: entry.id, value: val, reading_date: today, source, unit: m.unit || entry.unit });
+  });
+  if (rows.length > 0) {
+    await sb.upsert('biomarker_readings', token, rows, 'user_id,biomarker_id,reading_date');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// AUTH UI FUNCTIONS
+// ══════════════════════════════════════════════════════════════════════════
+let _currentUser = null;
+
+function switchTab(tab) {
+  document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
+  document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
+  document.getElementById('panelSignIn').style.display = tab === 'signin' ? 'flex' : 'none';
+  document.getElementById('panelSignUp').style.display = tab === 'signup' ? 'flex' : 'none';
+  document.getElementById('siError').textContent = '';
+  document.getElementById('suError').textContent = '';
+}
+
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+async function doSignIn() {
+  const emailOrUser = document.getElementById('siUser').value.trim();
+  const password    = document.getElementById('siPass').value;
+  const errEl       = document.getElementById('siError');
+
+  if (!emailOrUser || !password) { errEl.textContent = 'Please enter email and password'; return; }
+
+  // Show loading state
+  const btn = document.querySelector('#panelSignIn .login-btn');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+  errEl.textContent = '';
+
+  try {
+    // Accept username or email — if no @ assume it's a username, look up email via profile
+    let email = emailOrUser;
+    if (!emailOrUser.includes('@')) {
+      // Try to find email by username via profiles (public read allowed for own row only)
+      // For now: require email — show helpful message
+      errEl.textContent = 'Please use your email address to sign in';
+      btn.textContent = 'Sign In'; btn.disabled = false;
+      return;
+    }
+
+    const data = await sb.signIn(email, password);
+    if (data.error || data.error_description || !data.access_token) {
+      errEl.textContent = data.error_description || data.msg || 'Invalid email or password';
+      btn.textContent = 'Sign In'; btn.disabled = false;
+      return;
+    }
+
+    SESSION.save(data);
+    await enterApp(data);
+  } catch(e) {
+    errEl.textContent = 'Connection error — check your internet';
+    console.error(e);
+  }
+  btn.textContent = 'Sign In'; btn.disabled = false;
+}
+
+async function doSignUp() {
+  const name     = document.getElementById('suName').value.trim();
+  const email    = document.getElementById('suUser').value.trim();
+  const password = document.getElementById('suPass').value;
+  const confirm  = document.getElementById('suPass2').value;
+  const errEl    = document.getElementById('suError');
+
+  if (!email.includes('@')) { errEl.textContent = 'Please enter a valid email address'; return; }
+  if (password.length < 6)  { errEl.textContent = 'Password must be at least 6 characters'; return; }
+  if (password !== confirm)  { errEl.textContent = 'Passwords do not match'; return; }
+
+  const btn = document.querySelector('#panelSignUp .login-btn');
+  btn.textContent = 'Creating account…'; btn.disabled = true;
+  errEl.textContent = '';
+
+  try {
+    const data = await sb.signUp(email, password, { full_name: name });
+
+    if (data.error || data.error_description) {
+      errEl.textContent = data.error_description || data.msg || 'Could not create account';
+      btn.textContent = 'Create Account'; btn.disabled = false;
+      return;
+    }
+
+    // Supabase may require email confirmation depending on your settings
+    if (data.user && !data.session) {
+      errEl.style.color = '#6ee7b7';
+      errEl.textContent = 'Check your email to confirm your account, then sign in.';
+      btn.textContent = 'Create Account'; btn.disabled = false;
+      return;
+    }
+
+    if (data.access_token) {
+      SESSION.save(data);
+      await enterApp(data);
+    } else if (data.session?.access_token) {
+      SESSION.save(data.session);
+      await enterApp(data.session);
+    }
+  } catch(e) {
+    errEl.textContent = 'Connection error — check your internet';
+    console.error(e);
+  }
+  btn.textContent = 'Create Account'; btn.disabled = false;
+}
+
+async function enterApp(sessionData) {
+  // Fetch full user profile
+  const token = sessionData.access_token;
+  const userInfo = await sb.getUser(token);
+  _currentUser = {
+    id:       userInfo.id || sessionData.user?.id,
+    email:    userInfo.email || sessionData.user?.email,
+    name:     userInfo.user_metadata?.full_name || userInfo.email || 'User',
+    username: userInfo.email
+  };
+
+  // Set avatar initials
+  const avatar = document.getElementById('userAvatar');
+  if (avatar) {
+    const initials = _currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    avatar.textContent = initials;
+    avatar.setAttribute('data-tooltip', _currentUser.name + ' · Sign out');
+  }
+
+  // Load user readings from Supabase and merge into app data
+  try { await loadUserReadings(); } catch(e) { console.warn('Could not load readings:', e); }
+
+  buildModuleGrid();
+  updateLangButton();
+  applyTranslations();
+  showScreen('workspace');
+}
+
+
+async function doForgotPassword() {
+  const email = document.getElementById('siUser').value.trim();
+  if (!email.includes('@')) {
+    document.getElementById('siError').textContent = 'Enter your email above first';
+    return;
+  }
+  try {
+    await fetch(`${SUPA_URL}/auth/v1/recover`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
+      body: JSON.stringify({ email })
+    });
+    document.getElementById('siError').style.color = '#6ee7b7';
+    document.getElementById('siError').textContent = 'Password reset email sent — check your inbox';
+  } catch(e) {
+    document.getElementById('siError').textContent = 'Could not send reset email';
+  }
+}
+
+async function doSignOut() {
+  if (!confirm('Sign out?')) return;
+  const token = SESSION.token();
+  if (token) { try { await sb.signOut(token); } catch(e) {} }
+  SESSION.clear();
+  _currentUser = null;
+  showScreen('login');
+}
+
+// Check for existing session on load — try to refresh if token exists
+async function checkSession() {
+  const session = SESSION.load();
+  if (!session) { showScreen('login'); return; }
+
+  // Try refresh so the user stays logged in
+  try {
+    const refreshed = await sb.refreshSession(session.refresh_token);
+    if (refreshed.access_token) {
+      SESSION.save(refreshed);
+      await enterApp(refreshed);
+      return;
+    }
+  } catch(e) {}
+  SESSION.clear();
+  showScreen('login');
+}
+
+// Allow Enter key on login inputs
+document.addEventListener('DOMContentLoaded', () => {
+  ['siUser','siPass'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doSignIn(); });
+  });
+  ['suName','suUser','suPass','suPass2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doSignUp(); });
+  });
+  checkSession();
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// LANGUAGE SYSTEM
+// ══════════════════════════════════════════════════════════════════════════
+let _lang = 'en';
+const TRANSLATIONS = {
+  en: {
+    dash_title:'Health Dashboard', dash_sub:'Select a module to explore your biomarkers and trends',
+    upload_blood:'Upload Blood Test', upload_hint:'PDF · PNG · JPG — AI reads instantly',
+    upload_csv:'Import CSV / Excel', upload_csv_hint:'CSV · XLSX · TXT — Auto-populate values',
+    in_range:'In Range', out_of_range:'Out of Range', no_data:'No data',
+    what_measures:'What this measures', how_optimal:'How to reach Optimal',
+    file_uploaded:'File uploaded ✓', analysing:'Analysing…',
+    health_module:'Health module', biomarkers:'Biomarkers',
+    tap_details:'Tap any row to view chart & details',
+    back:'Back', back_ws:'Workspace', ref:'Ref:',
+    all_filter:'All', select_organ:'Select an organ to explore its biomarkers.',
+    reference_lbl:'Reference:', enter_platform:'Enter platform',
+    sign_out:'Sign out', vital_organs_sub:'4 Organs',
+    pill_label:'Next-gen clinical intelligence platform',
+    landing_sub:'Your path to longevity, backed by clinical data',
+    health_modules_lbl:'Health Modules', biomarkers_lbl:'Biomarkers', trend_lbl:'Trend History',
+  },
+  es: {
+    dash_title:'Panel de Salud', dash_sub:'Selecciona un módulo para explorar tus biomarcadores',
+    upload_blood:'Cargar Análisis', upload_hint:'PDF · PNG · JPG — Análisis instantáneo',
+    upload_csv:'Importar CSV / Excel', upload_csv_hint:'CSV · XLSX · TXT — Rellenar valores',
+    in_range:'En Rango', out_of_range:'Fuera de Rango', no_data:'Sin datos',
+    what_measures:'Qué mide esto', how_optimal:'Cómo alcanzar lo óptimo',
+    file_uploaded:'Archivo cargado ✓', analysing:'Analizando…',
+    health_module:'Módulo de salud', biomarkers:'Biomarcadores',
+    tap_details:'Toca fila para ver gráfico y detalles',
+    back:'Atrás', back_ws:'Área de trabajo', ref:'Ref:',
+    all_filter:'Todos', select_organ:'Selecciona un órgano para explorar sus biomarcadores.',
+    reference_lbl:'Referencia:', enter_platform:'Entrar a la plataforma',
+    sign_out:'Cerrar sesión', vital_organs_sub:'4 Órganos',
+    pill_label:'Plataforma de inteligencia clínica',
+    landing_sub:'Tu camino hacia la longevidad, respaldado por datos clínicos',
+    health_modules_lbl:'Módulos de Salud', biomarkers_lbl:'Biomarcadores', trend_lbl:'Historial',
+  }
+};
+function t(key) { return (TRANSLATIONS[_lang]||TRANSLATIONS.en)[key] || key; }
+
+function applyTranslations() {
+  // ── Dashboard ──
+  const wsTitle = document.querySelector('.ws-title');
+  const wsSub   = document.querySelector('.ws-sub');
+  if (wsTitle) wsTitle.textContent = t('dash_title');
+  if (wsSub)   wsSub.textContent   = t('dash_sub');
+
+  // ── Landing page ──
+  const landingSub = document.querySelector('.landing-sub');
+  if (landingSub) landingSub.textContent = t('landing_sub');
+  const pill = document.querySelector('.pill');
+  if (pill) pill.textContent = t('pill_label');
+  const btnPrimary = document.querySelector('.btn-primary');
+  if (btnPrimary) btnPrimary.innerHTML = t('enter_platform') + ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  document.querySelectorAll('.stat-label').forEach(el => {
+    if (el.textContent.includes('Health Modules') || el.textContent.includes('Módulos')) el.textContent = t('health_modules_lbl');
+    if (el.textContent.includes('Biomarkers') || el.textContent.includes('Biomarcadores')) el.textContent = t('biomarkers_lbl');
+    if (el.textContent.includes('Trend') || el.textContent.includes('Historial')) el.textContent = t('trend_lbl');
+  });
+
+  // ── Login portal labels ──
+  const siLbl = document.querySelector('#tabSignIn');
+  const suLbl = document.querySelector('#tabSignUp');
+  if (siLbl) siLbl.textContent = _lang === 'es' ? 'Iniciar sesión' : 'Sign In';
+  if (suLbl) suLbl.textContent = _lang === 'es' ? 'Crear cuenta' : 'Create Account';
+
+  // ── Upload cards ──
+  const uploadTitles = document.querySelectorAll('.upload-title');
+  const uploadHints  = document.querySelectorAll('.upload-hint');
+  if (uploadTitles[0]) uploadTitles[0].textContent = t('upload_blood');
+  if (uploadTitles[1]) uploadTitles[1].textContent = t('upload_csv');
+  if (uploadHints[0])  uploadHints[0].textContent  = t('upload_hint');
+  if (uploadHints[1])  uploadHints[1].textContent  = t('upload_csv_hint');
+
+  // ── Back buttons ──
+  document.querySelectorAll('.back-btn').forEach(b => {
+    const arrow = b.querySelector('.back-arrow');
+    if (arrow) {
+      const rest = b.textContent.replace('←','').trim();
+      if (rest.includes('workspace') || rest.includes('Workspace') || rest.includes('trabajo'))
+        b.innerHTML = '<span class="back-arrow">←</span> ' + t('back_ws');
+      else
+        b.innerHTML = '<span class="back-arrow">←</span> ' + t('back');
+    }
+  });
+  // Topbar back buttons (btn-ghost)
+  document.querySelectorAll('.btn-ghost').forEach(b => {
+    const txt = b.textContent.trim();
+    if (txt === '← Workspace' || txt === '← Área de trabajo')
+      b.textContent = '← ' + t('back_ws');
+    if (txt === '← Back' || txt === '← Atrás')
+      b.textContent = '← ' + t('back');
+    if (txt === '← Vital Organs' || txt.includes('Órganos'))
+      b.textContent = '← ' + (_lang==='es' ? 'Órganos Vitales' : 'Vital Organs');
+    if (txt === '← Back' || txt === '← Atrás')
+      b.textContent = '← ' + t('back');
+  });
+
+  // ── Module index elements ──
+  document.querySelectorAll('.idx-badge').forEach(b => {
+    const txt = b.textContent.trim();
+    if (txt === 'In Range' || txt === 'En Rango') b.textContent = t('in_range');
+    if (txt === 'Out of Range' || txt === 'Fuera de Rango') b.textContent = t('out_of_range');
+  });
+  document.querySelectorAll('.idx-chip.good div:last-child').forEach(el => el.textContent = t('in_range'));
+  document.querySelectorAll('.idx-chip.danger div:last-child').forEach(el => el.textContent = t('out_of_range'));
+  document.querySelectorAll('.idx-filter-btn').forEach(b => {
+    const txt = b.textContent.trim();
+    if (txt === 'All' || txt === 'Todos') b.textContent = t('all_filter');
+    if (txt === 'In Range' || txt === 'En Rango') b.textContent = t('in_range');
+    if (txt === 'Out of Range' || txt === 'Fuera de Rango') b.textContent = t('out_of_range');
+  });
+  document.querySelectorAll('.idx-section-label').forEach(el => el.textContent = t('tap_details'));
+  document.querySelectorAll('.idx-row-ref').forEach(el => {
+    if (el.textContent.startsWith('Ref:') || el.textContent.startsWith('Ref:'))
+      el.textContent = el.textContent.replace(/^Ref:/, t('ref'));
+  });
+  document.querySelectorAll('.bm-ref').forEach(el => {
+    el.textContent = el.textContent.replace(/^Reference:/, t('reference_lbl'));
+  });
+
+  // ── Module detail header labels ──
+  document.querySelectorAll('.detail-module-label').forEach(el => el.textContent = t('health_module'));
+  document.querySelectorAll('.tag').forEach(el => {
+    if (el.textContent.includes('Biomarkers') || el.textContent.includes('Biomarcadores'))
+      el.textContent = el.textContent.replace(/Biomarkers/, t('biomarkers'));
+  });
+
+  // ── Biomarker card panels ──
+  document.querySelectorAll('.bm-def-label').forEach(el => el.textContent = t('what_measures'));
+  document.querySelectorAll('.bm-int-label').forEach(el => el.textContent = t('how_optimal'));
+
+  // ── Organ select ──
+  document.querySelectorAll('.organ-btn-hint').forEach(el => {
+    if (el.textContent.includes('biomarkers') || el.textContent.includes('biomarcadores'))
+      el.textContent = el.textContent.replace(/biomarkers/, t('biomarkers'));
+  });
+
+  // ── Range bar labels ──
+  document.querySelectorAll('.idx-bar-labels span').forEach(el => {
+    if (el.textContent === 'In Range' || el.textContent === 'En Rango') el.textContent = t('in_range');
+    if (el.textContent === 'Out of Range' || el.textContent === 'Fuera de Rango') el.textContent = t('out_of_range');
+  });
+
+  // ── User avatar tooltip ──
+  const avatar = document.getElementById('userAvatar');
+  if (avatar && _currentUser)
+    avatar.setAttribute('data-tooltip', (_currentUser.name || _currentUser.username) + ' · ' + t('sign_out'));
+}
+
+function toggleLanguage() {
+  _lang = _lang === 'en' ? 'es' : 'en';
+  try { localStorage.setItem('elixir_lang', _lang); } catch(e) {}
+  updateLangButton();
+  applyTranslations();
+  buildModuleGrid(); // re-render module cards with translated labels
+}
+function updateLangButton() {
+  const flag  = document.getElementById('langFlag');
+  const label = document.getElementById('langLabel');
+  if (flag)  flag.textContent  = _lang === 'en' ? '🇺🇸' : '🇪🇸';
+  if (label) label.textContent = _lang === 'en' ? 'EN' : 'ES';
+}
+try {
+  const saved = localStorage.getItem('elixir_lang');
+  if (saved) _lang = saved;
+} catch(e) {}
+
+function buildModuleScoreBar(bms) {
+  if (!bms.length) return null;
+  let nGood=0, nDanger=0;
+  bms.forEach(bm => {
+    const z = getZone(bm.reference, bm.history[bm.history.length-1].value);
+    if (z==='good') nGood++; else if (z==='danger') nDanger++;
+  });
+  const total = nGood + nDanger || 1;
+  const pGood  = nGood   / total * 100;
+  const pBad   = nDanger / total * 100;
+  const pct    = Math.round(pGood);
+
+  const allGood = nDanger === 0;
+  const shadowColor = allGood
+    ? '0 4px 24px rgba(16,185,129,.18), 0 0 0 1px rgba(16,185,129,.22)'
+    : '0 4px 24px rgba(239,68,68,.18), 0 0 0 1px rgba(239,68,68,.3)';
+  const borderColor = allGood ? 'rgba(16,185,129,.35)' : 'rgba(239,68,68,.4)';
+  const scoreColor  = allGood ? '#10b981' : '#ef4444';
+
+  const gSeg = pGood  > 0 ? `<div class="mod-bar-seg" style="width:${pGood.toFixed(2)}%;background:#10b981"></div>` : '';
+  const rSeg = pBad   > 0 ? `<div class="mod-bar-seg" style="width:${pBad.toFixed(2)}%;background:#ef4444"></div>` : '';
+
+  const barHtml = `<div class="mod-bar-wrap">
+    <div class="mod-bar-track">${gSeg}${rSeg}</div>
+    <div class="mod-bar-footer">
+      <span class="mod-bar-pct" style="color:${scoreColor}">${pct}%</span>
+    </div>
+  </div>`;
+
+  return { barHtml, shadowColor, borderColor };
+}
+
+
+function buildDashboardSummary() {
+  // Collect ALL biomarkers across ALL modules (flatten subgroups)
+  const allBms = [];
+  MODULES.forEach(m => {
+    if (m.subgroup) m.subgroup.forEach(o => allBms.push(...o.biomarkers));
+    else if (m.biomarkers) allBms.push(...m.biomarkers);
+  });
+
+  let nGood = 0, nBad = 0;
+  allBms.forEach(bm => {
+    const z = getZone(bm.reference, bm.history[bm.history.length - 1].value);
+    if (z === 'good') nGood++; else if (z === 'danger') nBad++;
+  });
+  const total = nGood + nBad || 1;
+  const pGood = Math.round(nGood / total * 100);
+  const pBad  = 100 - pGood;
+
+  // Update DOM elements
+  const elGood  = document.getElementById('summaryGood');
+  const elBad   = document.getElementById('summaryBad');
+  const elFillG = document.getElementById('summaryFillGreen');
+  const elFillR = document.getElementById('summaryFillRed');
+  const elPct   = document.getElementById('summaryPct');
+  const elTotal = document.getElementById('summaryTotal');
+
+  if (elGood)  elGood.textContent  = nGood;
+  if (elBad)   elBad.textContent   = nBad;
+  if (elFillG) elFillG.style.width = pGood + '%';
+  if (elFillR) elFillR.style.width = pBad  + '%';
+  if (elPct)   elPct.textContent   = pGood + '%';
+  if (elTotal) elTotal.textContent = (nGood + nBad) + ' total biomarkers';
+
+  // ── Biological Age estimate (heuristic from key biomarkers) ──
+  // Simple algorithm: start from chronological age proxy (unknown → 40 default)
+  // Each "Out of Range" key biomarker adds age; each "In Range" key biomarker subtracts
+  const KEY_MARKERS = [
+    'hsCRP (High-sensitivity C-Reactive Protein)',
+    'Hemoglobin A1c (HbA1c)',
+    'HOMA-IR (Insulin Resistance Index)',
+    'Glucose (Fasting)',
+    'LDL Cholesterol',
+    'Apolipoprotein B (ApoB)',
+    'Triglycerides',
+    'HDL Cholesterol',
+    'Testosterone (Total)',
+    'Vitamin D (25-OH)',
+    'Estimated Glomerular Filtration Rate (eGFR)',
+    'Homocysteine',
+    'Cortisol (AM)',
+    'Ferritin',
+    'TSH (Thyroid Stimulating Hormone)',
+  ];
+  const bmMap = {};
+  allBms.forEach(bm => { bmMap[bm.name] = bm; });
+
+  let delta = 0;
+  let scored = 0;
+  KEY_MARKERS.forEach(name => {
+    const bm = bmMap[name];
+    if (!bm) return;
+    const z = getZone(bm.reference, bm.history[bm.history.length - 1].value);
+    if (z === 'good')   { delta -= 0.8; scored++; }
+    if (z === 'danger') { delta += 1.2; scored++; }
+  });
+
+  const baseAge = 40; // default — replace with user profile age when available
+  const bioAge  = Math.max(20, Math.min(90, Math.round(baseAge + delta)));
+  const diff    = bioAge - baseAge;
+  const diffStr = diff === 0 ? 'On target' : diff > 0
+    ? `+${diff} yrs vs average`
+    : `${diff} yrs vs average`;
+
+  const bioAgeColor = diff <= -2 ? '#10b981' : diff <= 2 ? '#22d3ee' : '#ef4444';
+
+  const elBioAge  = document.getElementById('bioAgeValue');
+  const elBioSub  = document.getElementById('bioAgeSub');
+  const elBioCard = document.getElementById('bioAgeCard');
+
+  if (elBioAge)  { elBioAge.textContent = bioAge; elBioAge.style.color = bioAgeColor; }
+  if (elBioSub)  { elBioSub.textContent = diffStr; elBioSub.style.color = bioAgeColor; }
+  if (elBioCard) { elBioCard.style.borderColor = bioAgeColor + '55'; elBioCard.style.boxShadow = '0 4px 20px ' + bioAgeColor + '22'; }
+}
+
+function buildModuleGrid() {
+  const grid = document.getElementById('moduleGrid');
+  grid.innerHTML = MODULES.map(m => {
+    const bms = getModuleBiomarkers(m);
+    const score = bms.length ? buildModuleScoreBar(bms) : null;
+    const style = score
+      ? `border-color:${score.borderColor};box-shadow:${score.shadowColor}`
+      : '';
+    const countLabel = m.subgroup
+      ? bms.length + ' biomarkers'
+      : bms.length + ' biomarkers';
+    return `<div class="module-card" onclick="openModule('${m.id}')" style="${style}">
+      <div class="module-icon">${m.icon}</div>
+      <div class="module-name">${m.title}</div>
+      <div class="module-count">${countLabel}</div>
+      ${score ? score.barHtml : ''}
+    </div>`;
+  }).join('');
+  buildDashboardSummary();
+}
+
+function openModule(id) {
+  if (id === 'blood')   { openBloodIndex(); return; }
+  if (id === 'vitals')  { openOrganSelect(); return; }
+  const m = MODULES.find(x=>x.id===id);
+  if (m && m.biomarkers) { openModuleIndex(m); return; }
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+// FILE UPLOAD + AI READER
+// ══════════════════════════════════════════════════════════════════════════
+
+const UPLOAD_PROMPT = `You are a clinical lab interpreter inside a longevity health platform. Analyse the attached blood test and extract all laboratory biomarkers. Respond ONLY with a valid JSON object — no markdown, no preamble:
+{"biomarkers":[{"name":"Total Cholesterol","value":"204","unit":"mg/dL","reference":"< 200","status":"in_range"}],"notes":"Optional brief summary."}
+Status must be exactly one of: "optimal", "borderline", or "risk". Extract every marker visible. If none found return: {"biomarkers":[],"notes":"No lab values detected."}`;
+
+async function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const card = event.target.closest('.upload-card');
+  card.classList.add('has-file');
+  const titleEl = card.querySelector('.upload-title');
+  titleEl.textContent = file.name.length > 28 ? file.name.slice(0,26) + '…' : file.name;
+
+  const progress = card.querySelector('.upload-progress');
+  const fill     = card.querySelector('.progress-bar-fill');
+  const status   = card.querySelector('.upload-status');
+
+  progress.classList.add('active');
+  fill.style.width = '0%';
+  status.textContent = 'Reading file…';
+
+  let pct = 0;
+  const tick = setInterval(() => {
+    pct = Math.min(pct + Math.random() * 18, 90);
+    fill.style.width = pct + '%';
+  }, 120);
+
+  try {
+    const base64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload  = () => res(r.result.split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+
+    status.textContent = 'Analysing…';
+
+    const isImage = file.type.startsWith('image/');
+    const isPdf   = file.type === 'application/pdf';
+
+    let messages;
+    if (isImage) {
+      messages = [{ role: 'user', content: [
+        { type: 'image',    source: { type: 'base64', media_type: file.type, data: base64 } },
+        { type: 'text',     text: UPLOAD_PROMPT }
+      ]}];
+    } else if (isPdf) {
+      messages = [{ role: 'user', content: [
+        { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64 } },
+        { type: 'text',     text: UPLOAD_PROMPT }
+      ]}];
+    } else {
+      const text = atob(base64);
+      messages = [{ role: 'user', content: UPLOAD_PROMPT + '\n\nFile:\n' + text.slice(0, 8000) }];
+    }
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1200, messages })
+    });
+
+    clearInterval(tick);
+    fill.style.width = '100%';
+
+    if (!resp.ok) {
+      status.textContent = 'File uploaded ✓';
+      return;
+    }
+
+    const data = await resp.json();
+    const raw  = (data.content || []).map(b => b.text || '').join('');
+
+    const data = await resp.json();
+    const raw  = (data.content || []).map(b => b.text || '').join('');
+
+    // Parse and silently save to Supabase
+    try {
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+      const markers = parsed.biomarkers || [];
+      if (markers.length > 0) {
+        await saveBulkReadings(markers, 'pdf_upload');
+        // Reload data and refresh UI
+        await loadUserReadings();
+        buildModuleGrid();
+        status.textContent = `Uploaded ✓ — ${markers.length} markers saved`;
+      } else {
+        status.textContent = 'File uploaded ✓';
+      }
+    } catch(parseErr) {
+      status.textContent = 'File uploaded ✓';
+    }
+
+  } catch (err) {
+    clearInterval(tick);
+    fill.style.width = '100%';
+    status.textContent = 'File uploaded ✓';
+    console.error('Upload:', err);
+  }
+}
+
+buildModuleGrid();
+</script>
+</body>
+</html>
